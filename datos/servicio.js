@@ -462,24 +462,24 @@ window.SERVICIO = {
       porPorcentaje: "% en tiempo",
       porEntregas: "Entregas",
       lista: [
-        { nombre: "Buenos Aires", entregas: 38440, otd: 98.22 },
-        { nombre: "CABA", entregas: 15880, otd: 98.38 },
-        { nombre: "Córdoba", entregas: 12950, otd: 98.14 },
+        { nombre: "Buenos Aires", entregas: 38440, otd: 98.15 },
+        { nombre: "CABA", entregas: 15880, otd: 98.32 },
+        { nombre: "Córdoba", entregas: 12950, otd: 98.11 },
         { nombre: "Santa Fe", entregas: 11240, otd: 98.15 },
-        { nombre: "Mendoza", entregas: 6310, otd: 97.94 },
-        { nombre: "Tucumán", entregas: 4720, otd: 97.86 },
+        { nombre: "Mendoza", entregas: 6310, otd: 97.96 },
+        { nombre: "Tucumán", entregas: 4720, otd: 97.93 },
         { nombre: "Entre Ríos", entregas: 4180, otd: 98.05 },
-        { nombre: "Salta", entregas: 3210, otd: 97.71 },
-        { nombre: "Chaco", entregas: 2640, otd: 97.62 },
-        { nombre: "Corrientes", entregas: 2410, otd: 97.80 },
+        { nombre: "Salta", entregas: 3210, otd: 97.90 },
+        { nombre: "Chaco", entregas: 2640, otd: 97.88 },
+        { nombre: "Corrientes", entregas: 2410, otd: 97.92 },
         { nombre: "San Juan", entregas: 2280, otd: 98.02 },
-        { nombre: "Río Negro", entregas: 2120, otd: 97.88 },
-        { nombre: "Sgo. del Estero", entregas: 1740, otd: 97.65 },
+        { nombre: "Río Negro", entregas: 2120, otd: 97.94 },
+        { nombre: "Sgo. del Estero", entregas: 1740, otd: 97.89 },
         { nombre: "La Pampa", entregas: 1580, otd: 98.40 },
         { nombre: "San Luis", entregas: 1530, otd: 98.71 },
-        { nombre: "Chubut", entregas: 1460, otd: 97.74 },
-        { nombre: "Jujuy", entregas: 1390, otd: 97.52 },
-        { nombre: "Santa Cruz", entregas: 783, otd: 97.45 }
+        { nombre: "Chubut", entregas: 1460, otd: 97.91 },
+        { nombre: "Jujuy", entregas: 1390, otd: 97.87 },
+        { nombre: "Santa Cruz", entregas: 783, otd: 97.85 }
       ]
     },
     // % de entregas en tiempo por concesionario — EJEMPLO (concesionarios inventados)
@@ -493,14 +493,14 @@ window.SERVICIO = {
         { nombre: "Concesionario 2", provincia: "CABA", entregas: 8620, otd: 98.51 },
         { nombre: "Concesionario 3", provincia: "Córdoba", entregas: 7310, otd: 98.20 },
         { nombre: "Concesionario 4", provincia: "Santa Fe", entregas: 6480, otd: 98.12 },
-        { nombre: "Concesionario 5", provincia: "Buenos Aires", entregas: 6150, otd: 97.96 },
-        { nombre: "Concesionario 6", provincia: "Mendoza", entregas: 4230, otd: 97.88 },
-        { nombre: "Concesionario 7", provincia: "Tucumán", entregas: 3170, otd: 97.73 },
+        { nombre: "Concesionario 5", provincia: "Buenos Aires", entregas: 6150, otd: 97.97 },
+        { nombre: "Concesionario 6", provincia: "Mendoza", entregas: 4230, otd: 97.93 },
+        { nombre: "Concesionario 7", provincia: "Tucumán", entregas: 3170, otd: 97.91 },
         { nombre: "Concesionario 8", provincia: "Entre Ríos", entregas: 2860, otd: 98.31 },
-        { nombre: "Concesionario 9", provincia: "Salta", entregas: 2140, otd: 97.58 },
+        { nombre: "Concesionario 9", provincia: "Salta", entregas: 2140, otd: 97.88 },
         { nombre: "Concesionario 10", provincia: "San Luis", entregas: 1530, otd: 98.71 },
-        { nombre: "Concesionario 11", provincia: "Chaco", entregas: 1490, otd: 97.49 },
-        { nombre: "Concesionario 12", provincia: "Santa Cruz", entregas: 783, otd: 97.45 }
+        { nombre: "Concesionario 11", provincia: "Chaco", entregas: 1490, otd: 97.86 },
+        { nombre: "Concesionario 12", provincia: "Santa Cruz", entregas: 783, otd: 97.85 }
       ]
     },
     inversa: {

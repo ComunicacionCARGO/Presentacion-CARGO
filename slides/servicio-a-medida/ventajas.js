@@ -263,7 +263,8 @@
   // barra de "% en tiempo": la escala va de un poco menos que el peor valor a 100 %; la línea
   // punteada es la expectativa
   function escalaDe(l) {
-    const min = Math.floor(Math.min(META, ...l.map((x) => +x.otd)) - .5);
+    // (de a medio punto: con todos cerca del 98 % las diferencias se siguen viendo)
+    const min = Math.floor((Math.min(META, ...l.map((x) => +x.otd)) - .25) * 2) / 2;
     return { min, pos: (v) => Math.max(0, Math.min(100, (v - min) / (100 - min) * 100)).toFixed(2) };
   }
   const barra = (x, e) => `<span class="bi-pb" style="--meta:${e.pos(META)}%"><i style="--w:${e.pos(x.otd)}%"></i></span>`;
@@ -282,7 +283,7 @@
       `<span class="bi-series"><span class="obj"><i></i>${txt(E.serieObjetivo || 'Expectativa')} ${fmt(META)} %</span></span>` +
       `<span class="bi-orden"><small>${txt(TP.ordenarPor || 'Ordenar por')}</small>` +
       `<button type="button" data-o="otd">${txt(TP.porPorcentaje || '% en tiempo')}</button><button type="button" data-o="entregas">${txt(TP.porEntregas || 'Entregas')}</button></span></p>` +
-      `<div class="bi-pv-lista"></div><p class="bi-escala">Escala de ${fmt(e.min)} % a 100 %</p></div>`;
+      `<div class="bi-pv-lista"></div><p class="bi-escala">Escala de ${fmt(e.min, e.min % 1 ? 1 : 0)} % a 100 %</p></div>`;
     const lista = cont.querySelector('.bi-pv-lista');
     const botones = [...cont.querySelectorAll('.bi-orden button')];
     function pintar() {
