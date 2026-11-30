@@ -279,7 +279,7 @@ window.SERVICIO = {
       // Preguntas que se pueden tocar y lo que responde
       preguntas: [
         { pregunta: "¿Dónde está mi envío ADD 0031-2411873?", respuesta: "Salió a distribución hoy a las 07:51 con la Unidad 14. Te aviso apenas se confirme la entrega." },
-        { pregunta: "¿Cómo va mi devolución RC-24117?", respuesta: "Ya la retiramos y está en inspección en el depósito. Cuando tenga su disposición final te llega un mail." },
+        { pregunta: "¿Cómo va mi devolución RC-24117?", respuesta: "Ya la retiramos y está en control en nuestro depósito. Cuando la entreguemos para su redisposición te llega un mail." },
         { pregunta: "¿Dónde veo el remito conformado?", respuesta: "Está en el portal de clientes, en Documentos. Si querés, te lo mando por mail ahora." }
       ]
     }
@@ -302,24 +302,26 @@ window.SERVICIO = {
     fichaRotulo: "Devolución",           // el rótulo de la ficha del TMS (arriba del número)
     pieza: "Pieza 7A2B-14K",
     introTitulo: "Así funciona una devolución",
-    introTexto: "El número de cada pieza ya está en la base de datos de CARGO gracias a la **interfaz** con {cliente}: si coincide, la devolución se aprueba y nos ocupamos del resto (retiro, traslado, trazabilidad y disposición final). **Vos manejás el celular.**",
+    introTexto: "El número de cada pieza ya está en la base de datos de CARGO gracias a la **interfaz** con {cliente}: si coincide, la devolución se aprueba y nos ocupamos del resto (retiro, traslado, trazabilidad y entrega a {cliente}). **Vos manejás el celular.**",
     empezar: "Simular una devolución",
     anterior: "Paso anterior",           // el botón para volver un paso (al lado de "Siguiente")
     ejemplo: "Simulación con datos de ejemplo",
     sinReclamo: "Todavía no hay ninguna devolución. Empezá la simulación y mirá cómo se completa el seguimiento.",
     // Estado de la devolución en la ficha, en orden (uno por paso a partir del registro, y el último al cerrar)
-    estados: ["Abierto", "Retiro programado", "Retirado", "En viaje", "En depósito", "En análisis", "Cerrado"],
+    estados: ["Abierto", "Retiro programado", "Retirado", "En viaje", "En control", "Entregado a {cliente}", "Cerrado"],
+    // El rótulo del edificio de la derecha en la escena: es el concesionario, parte de la red de
+    // {cliente}; al final la pieza vuelve ahí, a {cliente}, que define su redisposición
+    rotuloEdificio: "{cliente}",
     // Motivos que elige el concesionario.
-    // destino: a dónde va después de la inspección (tiene que estar en la lista "destinos")
-    // reposicion: true = se le manda una pieza nueva / false = no
     // delMes: cuántas hubo este mes por ese motivo (para el gráfico del análisis, ejemplo)
     tipos: [
-      { nombre: "Devolución", detalle: "Pieza equivocada o que no se necesita", destino: "Reingreso a stock", reposicion: true, delMes: 14 },
-      { nombre: "Garantía", detalle: "La pieza presentó una falla", destino: "Devolución al proveedor", reposicion: true, delMes: 8 },
-      { nombre: "Rotación", detalle: "Stock sin movimiento en el concesionario", destino: "Reingreso a stock", reposicion: false, delMes: 5 }
+      { nombre: "Devolución", detalle: "Pieza equivocada o que no se necesita", delMes: 14 },
+      { nombre: "Garantía", detalle: "La pieza presentó una falla", delMes: 8 },
+      { nombre: "Rotación", detalle: "Stock sin movimiento en el concesionario", delMes: 5 }
     ],
-    // Los 3 destinos posibles después de la inspección (disposición final)
-    destinos: ["Reingreso a stock", "Devolución al proveedor", "Destrucción certificada"],
+    // El control en el depósito antes de entregarle la pieza a {cliente} (una lista que se tilda)
+    controlTitulo: "Control en CARGO",
+    controles: ["Pieza identificada", "Estado registrado con fotos", "Lista para entregar a {cliente}"],
     pasos: [
       {
         titulo: "Solicitud",
@@ -358,12 +360,13 @@ window.SERVICIO = {
         ]
       },
       {
-        titulo: "Disposición final",
-        texto: "Se inspecciona y se le da su destino. Si hace falta, la **reposición** sale en el próximo despacho.",
+        // la pieza no vuelve al concesionario: CARGO la controla y se la entrega a Ford, que define
+        // su redisposición con su propio proceso (en la escena, el camión la lleva al edificio "FORD")
+        titulo: "Entrega a {cliente}",
+        texto: "Controlamos la pieza, registramos su estado y la **entregamos a {cliente}**, que define su redisposición.",
         eventos: [
-          { hora: "Día 2 · 15:30", texto: "Inspección: {destino}" },
-          // soloConReposicion: este evento no aparece si el motivo elegido no lleva reposición
-          { hora: "Día 2 · 18:00", texto: "Reposición despachada", soloConReposicion: true }
+          { hora: "Día 2 · 15:30", texto: "Control en el depósito: estado registrado" },
+          { hora: "Día 2 · 17:40", texto: "Pieza entregada a {cliente} para su redisposición" }
         ]
       },
       {
@@ -376,7 +379,6 @@ window.SERVICIO = {
     cierre: {
       titulo: "Devolución cerrada",
       texto: "Un proceso controlado que aporta valor real: {cliente} lo siguió en línea y **no se usó un solo papel**.",
-      reposicion: "Reposición entregada al concesionario",
       evento: { hora: "Día 3 · 10:15", texto: "Devolución cerrada" },
       mail: "{cliente}: devolución {numero} cerrada",
       // Beneficios que se muestran al final
@@ -600,7 +602,7 @@ window.SERVICIO = {
     volver: "Volver al inicio",
     partes: [
       { seccion: "como", titulo: "¿Cómo lo hacemos?", texto: "El recorrido de cada pedido, del sistema de {cliente} al concesionario, con **tracking en tiempo real** y carta de porte **100 % digital**." },
-      { seccion: "devoluciones", titulo: "Devoluciones", texto: "El concesionario **autogestiona** la devolución y seguimos cada pieza hasta su **disposición final**." },
+      { seccion: "devoluciones", titulo: "Devoluciones", texto: "El concesionario **autogestiona** la devolución y seguimos cada pieza hasta **entregarla a {cliente}**." },
       { seccion: "tableros", titulo: "Tableros y ventajas", texto: "**Indicadores** de entregas y de logística inversa para decidir con datos y **mejorar cada mes**." },
       { seccion: "mapa", titulo: "¿Dónde lo hacemos?", texto: "Red propia y redespachantes para **llegar a todo el país** con tiempos de entrega definidos." },
       { seccion: "centros", titulo: "Centros logísticos", texto: "**28.480 m²** de crossdocking, con dos centros **a minutos** del depósito de {cliente}." }

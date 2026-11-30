@@ -1,12 +1,14 @@
 /* =========================================================
-   LOGÍSTICA INVERSA — simulación de un reclamo (con la info de la persona:
-   recolección, traslado, trazabilidad y disposición final por devolución,
+   LOGÍSTICA INVERSA — simulación de una devolución (con la info de la persona:
+   recolección, traslado, trazabilidad y entrega a Ford por devolución,
    garantía o rotación; el concesionario autogestiona su devolución).
-   Una escena (depósito, calle y concesionario con el camión), el celular
-   (primero lo usa el concesionario, después el chofer: Nueva devolución,
-   motivo, foto, escaneo y firma) y la ficha del reclamo en el TMS, que se
-   completa con cada evento. Pasos: solicitud → registro → programación →
-   retiro → traslado → disposición final → análisis de causas → cierre.
+   Una escena (depósito, calle y el edificio de Ford —el concesionario de su
+   red— con el camión), el celular (primero lo usa el concesionario, después
+   el chofer: Nueva devolución, motivo, foto, escaneo y firma) y la ficha en
+   el TMS, que se completa con cada evento. Pasos: solicitud → registro →
+   programación → retiro → traslado → entrega a Ford (la pieza no vuelve al
+   concesionario: Ford define su redisposición con su propio proceso) →
+   análisis de causas → cierre.
    Si nadie toca nada, cada acción se hace sola al rato (y la simulación
    arranca sola si la sección queda en pantalla sin uso).
    Textos en datos/servicio.js → inversa.
@@ -19,7 +21,7 @@
   const I = S.inversa || {};
   const PASOS = (I.pasos || []).slice(0, 7);
   const TIPOS = I.tipos || [];
-  const DESTINOS = (I.destinos || []).slice();
+  const CONTROLES = (I.controles || []).slice(0, 4);
   const ESTADOS = I.estados || [];
   const C = I.cierre || {};
   const $ = (s) => seccion.querySelector(s);
@@ -27,7 +29,7 @@
   const pad = (n) => String(n).padStart(2, '0');
 
   let tipo = null;
-  const vars = () => ({ numero: I.numero || '', pieza: I.pieza || '', tipo: tipo ? tipo.nombre : '', destino: tipo ? tipo.destino : '' });
+  const vars = () => ({ numero: I.numero || '', pieza: I.pieza || '', tipo: tipo ? tipo.nombre : '' });
   const t = (s) => txt(s, vars());
   const plano = (s) => { const d = document.createElement('div'); d.innerHTML = t(s); return d.textContent; };
 
@@ -87,11 +89,12 @@
     `<text class="iv-rotulo centro" x="135" y="290">${esc(plano(I.centro).toUpperCase())}</text></g>` +
     // concesionario (concesionario.svg al 0,85: su vereda queda en y 356)
     '<g class="iv-con" clip-path="url(#iv-sin-piso)"><image href="../../img/logistica-inversa/concesionario.svg" x="476" y="198.3" width="233.62" height="191"/>' +
-    '<text class="iv-rotulo centro" x="621" y="274">CONCESIONARIO</text></g>' +
+    // el rótulo dice "FORD" (pedido de la persona): el concesionario es parte de la red de Ford y
+    // al final la pieza vuelve ahí, a Ford, que define su redisposición con su propio proceso
+    `<text class="iv-rotulo centro" x="621" y="274">${esc(plano(I.rotuloEdificio || '{cliente}').toUpperCase())}</text></g>` +
     // bultos
     caja('iv-b0') + caja('iv-b1') +
     caja('iv-b2', '<g class="iv-alerta" transform="translate(13 -28)"><circle r="8.5"/><text y="4">!</text></g>') +
-    caja('iv-repo', '<g class="iv-ok" transform="translate(13 -28)"><circle r="8.5"/><path d="M-4 0l2.8 2.8L4.2-3"/></g>') +
     // camión (origen: donde las ruedas tocan la calle; mira hacia +x)
     '<g class="iv-camion"><ellipse class="iv-brillo iv-brillo-cam" cx="-8" cy="-38" rx="124" ry="78" fill="url(#iv-brillo-cargo)"/>' +
     '<g class="iv-gps" transform="translate(-22 -98)"><circle class="iv-gps-onda" r="10"/><path d="M0 9s-8-7.5-8-13a8 8 0 0 1 16 0c0 5.5-8 13-8 13z"/><circle class="iv-gps-centro" cy="-4" r="3"/></g>' +
@@ -109,7 +112,8 @@
     `<ol class="tk-eventos"></ol><p class="tk-vacio">${t(I.sinReclamo)}</p><p class="tk-pie">${t(I.ejemplo)}</p></div>` +
     `<ol class="iv-pasos ent" style="--i:2;--n:${PASOS.length}">${PASOS.map((p, i) => `<li><b>${pad(i + 1)}</b><span>${t(p.titulo)}</span></li>`).join('')}</ol>` +
     `<div class="iv-escena ent" style="--i:3">${ESCENA}<p class="iv-dia">${ICONO_RELOJ}<span></span></p>` +
-    `<div class="iv-insp"><p>Inspección</p><ul>${DESTINOS.map((d) => `<li><i></i>${t(d)}</li>`).join('')}</ul></div>` +
+    // control en el depósito de CARGO antes de entregarle la pieza a Ford (una lista que se tilda)
+    `<div class="iv-insp"><p>${t(I.controlTitulo || 'Control en CARGO')}</p><ul>${CONTROLES.map((d) => `<li><i></i>${t(d)}</li>`).join('')}</ul></div>` +
     '<div class="iv-analisis"></div></div>' +
     '<div class="iv-relato ent" style="--i:4"><p class="iv-num"></p><h3 class="iv-rel-titulo"></h3><p class="iv-rel-texto"></p><div class="iv-acciones"></div></div>' +
     // celular en la mano (mockup de la persona, mano.webp, con la pantalla hueca): la app va detrás y el marco la recorta
@@ -134,7 +138,6 @@
   const svg = $('.iv-svg');
   const camion = $('.iv-camion');
   const bultos = [0, 1, 2].map((i) => $('.iv-b' + i));
-  const repo = $('.iv-repo');
   const insp = $('.iv-insp');
   const dia = $('.iv-dia span');
   const relatoEl = $('.iv-relato'), acciones = $('.iv-acciones');
@@ -383,12 +386,12 @@
   }
   function estado(i) {
     const el = $('.tk-estado');
-    el.textContent = ESTADOS[i] || '';
+    el.textContent = plano(ESTADOS[i] || '');
     el.className = 'tk-estado' + (i >= ESTADOS.length - 1 ? ' cerrado' : ' abierto');
     el.classList.remove('cambia'); void el.offsetWidth; el.classList.add('cambia');
   }
   function evento(ev) {
-    if (!ev || (ev.soloConReposicion && !(tipo && tipo.reposicion))) return false;
+    if (!ev) return false;
     ticket.classList.add('con-eventos');
     const li = document.createElement('li');
     li.innerHTML = `<time>${t(ev.hora)}</time><span>${t(ev.texto)}</span>`;
@@ -527,35 +530,28 @@
     await eventos(ev.slice(1));
     vChofer();
   }
-  // 6. Disposición final: inspección, destino y reposición
+  // 6. Entrega a Ford (pedido de la persona: la pieza no vuelve al concesionario; vuelve a Ford,
+  //    que define su redisposición con su propio proceso). CARGO la controla en el depósito
+  //    (la lista se tilda) y el camión se la lleva al edificio de Ford.
   async function disposicion() {
     marcarPaso(5); relatoPaso(5); acciones.innerHTML = '';
-    actor('cd');                                   // inspección en el depósito
+    actor('cd');                                   // control en el depósito
     estado(4);
     insp.classList.add('visible');
     await esperar(700);
-    await mover(bultos[2], 130, 150, .5, 0, 900, 40);
-    let d = DESTINOS.findIndex((x) => plano(x) === plano(tipo.destino));
-    if (d < 0) d = 0;
-    insp.classList.add('leyendo');
-    await esperar(900);
-    insp.querySelectorAll('li')[d].classList.add('elegido');
+    for (const li of insp.querySelectorAll('li')) { li.classList.add('hecho'); await esperar(550); }
     const ev = PASOS[5].eventos || [];
     evento(ev[0]);
-    await esperar(900);
-    if (tipo.reposicion) {
-      poner(repo, PUERTA_CD, VEREDA, .4, 0);
-      await mover(repo, PUERTA_CD, VEREDA, 1, 1, 400);
-      await esperar(300);
-      await mover(repo, X_CD + 20, 336, .6, 0, 650, 26);
-      await eventos(ev.slice(1));
-      actor('cam');                                // el camión lleva la reposición
-      await moverCamion(X_CON, 2100);
-      poner(repo, X_CON + 30, 340, .6, 0);
-      await mover(repo, LUGARES[2], VEREDA, 1, 1, 650, 26);
-    } else {
-      await eventos(ev.slice(1));
-    }
+    await esperar(600);
+    await mover(bultos[2], X_CD + 20, 336, .6, 0, 650, 26);   // la pieza sube al camión
+    insp.classList.remove('visible');
+    actor('cam');                                  // el camión la lleva a Ford
+    await moverCamion(X_CON, 2100);
+    poner(bultos[2], X_CON + 30, 340, .6, 0);
+    await mover(bultos[2], LUGARES[2], VEREDA, 1, 1, 650, 26);
+    actor('con');                                  // la recibe Ford
+    estado(5);
+    await eventos(ev.slice(1));
   }
   // 7. Análisis de causas: el motivo se suma al gráfico del mes
   function armarAnalisis() {
@@ -567,7 +563,6 @@
   async function analisis() {
     marcarPaso(6); relatoPaso(6); acciones.innerHTML = '';
     actor('cd');                                   // CARGO analiza las causas
-    estado(5);
     insp.classList.remove('visible');
     armarAnalisis();
     analisisEl.classList.add('visible');
@@ -586,7 +581,6 @@
     sinMano();                                // terminó el recorrido: ya no hay nada que señalar
     marcarPaso(PASOS.length);
     actor();
-    if (tipo.reposicion) { evento({ hora: C.evento && C.evento.hora, texto: C.reposicion }); await esperar(500); }
     evento(C.evento);
     estado(ESTADOS.length - 1);
     if (C.mail) mail(C.mail);
@@ -632,9 +626,8 @@
     camion.classList.remove('andando');
     ponerCamion(X_CD, 1);
     bultos.forEach((b, i) => poner(b, LUGARES[i], VEREDA, 1, 1));   // las piezas ya están en el concesionario
-    poner(repo, PUERTA_CD, VEREDA, 1, 0);
-    insp.classList.remove('visible', 'leyendo');
-    insp.querySelectorAll('li').forEach((li) => li.classList.remove('elegido'));
+    insp.classList.remove('visible');
+    insp.querySelectorAll('li').forEach((li) => li.classList.remove('hecho'));
     analisisEl.classList.remove('visible');
     ticket.classList.remove('activo', 'con-eventos', 'cerrado');
     $('.tk-num').textContent = '—';

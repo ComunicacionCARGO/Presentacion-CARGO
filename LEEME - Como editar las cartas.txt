@@ -461,13 +461,17 @@ Se edita en  datos\servicio.js  (con el Bloc de notas).
         la ficha), pieza y dirección de ejemplo; nombres de las apps y
         de quién usa el celular (Concesionario / Chofer CARGO);
       - tipos: los motivos que elige el concesionario (Devolución, Garantía,
-        Rotación): detalle, a dónde va después de la inspección, si lleva
-        reposición (true = sí, false = no) y delMes (cuántas hubo este mes,
-        para el gráfico del análisis de causas);
-      - destinos: las 3 opciones de la disposición final;
+        Rotación): detalle y delMes (cuántas hubo este mes, para el gráfico
+        del análisis de causas);
+      - rotuloEdificio: lo que dice el edificio de la derecha de la escena
+        ("{cliente}" = FORD). Es el concesionario, parte de la red de Ford, y
+        al final la pieza vuelve ahí: la pieza no vuelve al concesionario sino
+        a Ford, que define su redisposición con su propio proceso;
+      - controlTitulo y controles: la lista que se tilda en el depósito antes
+        de entregarle la pieza a Ford (paso 6, "Entrega a FORD");
       - estados: cómo cambia el estado de la devolución en la ficha;
       - pasos: título, texto y eventos (hora y texto) de cada uno de los 7
-        pasos. En los textos se pueden usar {numero}, {pieza}, {tipo} y {destino};
+        pasos. En los textos se pueden usar {numero}, {pieza} y {tipo};
       - cierre: textos del final, los beneficios y el botón "Simular otra
         devolución";
       - anterior: el texto del botón para volver un paso, que va al lado de
