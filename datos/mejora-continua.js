@@ -70,17 +70,19 @@ window.MEJORA = {
 
     // 3. Pilares: cada uno es una columna del templo, en este orden.
     // icono (los de S.C.O.P.E.): logistica, warehouse, flota, delivery, calidad, gente, hys, costos
+    // descripcion: la que aparece en una tarjeta al hacer clic en el pilar
     pilaresTitulo: "Pilares",
     pilares: [
-      { nombre: "Logística", icono: "logistica" },
-      { nombre: "Warehouse", icono: "warehouse" },
-      { nombre: "Flota", icono: "flota" },
-      { nombre: "Delivery", icono: "delivery" },
-      { nombre: "Calidad", icono: "calidad" },
-      { nombre: "Gente", icono: "gente" },
-      { nombre: "Higiene & Seguridad", icono: "hys" },
-      { nombre: "Costos", icono: "costos" }
+      { nombre: "Logística", icono: "logistica", descripcion: "Optimizar la planificación y coordinación de los procesos y recursos logísticos." },
+      { nombre: "Warehouse", icono: "warehouse", descripcion: "Gestionar eficientemente el flujo, almacenamiento y preparación de mercaderías." },
+      { nombre: "Flota", icono: "flota", descripcion: "Asegurar la disponibilidad, seguridad y eficiencia de los vehículos." },
+      { nombre: "Delivery", icono: "delivery", descripcion: "Garantizar entregas eficientes, confiables y orientadas al cliente." },
+      { nombre: "Calidad", icono: "calidad", descripcion: "Asegurar estándares en toda la cadena del servicio, controlar procesos y registrar desvíos, mejora continua y satisfacción del cliente." },
+      { nombre: "Gente", icono: "gente", descripcion: "Desarrollar personas, competencias, liderazgo y compromiso." },
+      { nombre: "Higiene & Seguridad", icono: "hys", descripcion: "Asegurar que todas las operaciones de la compañía se desarrollen en condiciones seguras, identificando, evaluando y controlando los riesgos que puedan afectar la integridad de las personas, las instalaciones y la continuidad de los procesos." },
+      { nombre: "Costos", icono: "costos", descripcion: "Optimizar recursos y mejorar la eficiencia y rentabilidad del negocio." }
     ],
+    pilaresAyuda: "Hacé clic en un pilar para ver de qué se trata",
     pilaresNota: "La cantidad de Pilares y sus nombres, contenidos y aplicabilidad, podrían variar a medida que SCOPE vaya evolucionando.",
 
     // ---------- Políticas y Certificaciones ----------

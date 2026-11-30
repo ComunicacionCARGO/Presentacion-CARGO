@@ -43,7 +43,9 @@
   };
   const SIN_COSTURA = 'stroke-width=".9" stroke-linejoin="round"';
 
+  let datos = null;                     // lo que recibió html(): activar() lo usa para la tarjeta de cada pilar
   function html({ pilares, iconos, ruta, esc, titulo }) {
+    datos = { pilares: pilares || [], iconos: iconos || {} };
     const P = pilares || [], n = P.length;
     // cada pieza (techo, base, columnas) se define una vez y todas las capas la usan: al moverla
     // en el armado (transform y opacidad en su definición) se mueven el espesor, la cara, el borde y el resplandor
@@ -93,6 +95,13 @@
           <text class="tp-nombre" x="${centro(i, n).toFixed(1)}" y="528">${esc(p.nombre)}</text>
         </g>`).join('')}
       </svg>
+    </div>
+    <div class="tp-desc" role="dialog" aria-hidden="true">
+      <i class="tp-d-flecha" aria-hidden="true"></i>
+      <div class="tp-d-cabeza"><svg class="tp-d-ico" viewBox="0 0 91.05 91.05" aria-hidden="true"><g></g></svg>
+        <div><span class="tp-d-num"></span><h4 class="tp-d-tit"></h4></div></div>
+      <p class="tp-d-txt"></p>
+      <button type="button" class="tp-d-cerrar" aria-label="Cerrar">✕</button>
     </div>`;
   }
 
@@ -220,32 +229,79 @@
     };
     window.addEventListener('pointermove', alMover);
 
-    const bajar = (c) => { c.meta = 0; c.g.classList.remove('alzada'); };
-    cols.forEach((c) => {
+    // ---- Tarjeta con la descripción del pilar (al hacer clic; la columna queda levantada) ----
+    const desc = seccion.querySelector('.tp-desc');
+    const P = (datos && datos.pilares) || [];
+    let elegida = -1;
+    function abrirDesc(i) {
+      const p = P[i];
+      if (!desc || !p || !p.descripcion) return;
+      if (elegida >= 0 && elegida !== i) { const o = cols[elegida]; o.meta = 0; o.g.classList.remove('alzada', 'elegida'); }
+      elegida = i;
+      const c = cols[i];
+      c.meta = 1; c.g.classList.add('alzada', 'elegida'); mover();
+      desc.querySelector('.tp-d-ico g').innerHTML = (datos.iconos || {})[p.icono] || '';
+      desc.querySelector('.tp-d-num').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(P.length).padStart(2, '0');
+      desc.querySelector('.tp-d-tit').textContent = p.nombre;
+      desc.querySelector('.tp-d-txt').textContent = p.descripcion;
+      // al costado de la columna (a la derecha en la mitad izquierda del templo, a la izquierda en la otra),
+      // a la altura del fuste; en px de la sección (sin la escala de la ventana)
+      const caja = seccion.getBoundingClientRect(), k = caja.width / seccion.offsetWidth || 1;
+      const r = c.g.querySelector('.tp-toque').getBoundingClientRect();
+      const cx = (r.left + r.width / 2 - caja.left) / k, ancho = r.width / k;
+      const derecha = i < P.length / 2;
+      desc.classList.toggle('a-la-izq', !derecha);
+      desc.style.left = (derecha ? cx + ancho / 2 + 18 : cx - ancho / 2 - 26 - desc.offsetWidth).toFixed(1) + 'px';
+      desc.style.top = ((r.top + r.height * .45 - caja.top) / k - desc.offsetHeight / 2).toFixed(1) + 'px';
+      desc.classList.remove('abierta');
+      void desc.offsetWidth;
+      desc.classList.add('abierta');
+      desc.setAttribute('aria-hidden', 'false');
+    }
+    function cerrarDesc() {
+      if (elegida < 0) return false;
+      const c = cols[elegida];
+      elegida = -1;
+      c.meta = 0; c.g.classList.remove('alzada', 'elegida'); mover();
+      desc.classList.remove('abierta');
+      desc.setAttribute('aria-hidden', 'true');
+      return true;
+    }
+    if (desc) desc.querySelector('.tp-d-cerrar').addEventListener('click', cerrarDesc);
+    cerrarDescripcion = cerrarDesc;
+
+    const bajar = (c, i) => { if (i === elegida) return; c.meta = 0; c.g.classList.remove('alzada'); };
+    cols.forEach((c, i) => {
       const toque = c.g.querySelector('.tp-toque');
       toque.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'touch') cols.forEach((o) => { if (o !== c) bajar(o); });
+        if (e.pointerType === 'touch') cols.forEach((o, j) => { if (o !== c) bajar(o, j); });
         c.meta = 1; c.g.classList.add('alzada'); mover();
       });
       // con el dedo, la columna queda levantada hasta el próximo toque
-      toque.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; bajar(c); mover(); });
+      toque.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; bajar(c, i); mover(); });
+      // clic: abre su tarjeta (otro clic en la misma la cierra)
+      toque.addEventListener('click', () => { if (elegida === i) cerrarDesc(); else abrirDesc(i); if (window.GUIA) GUIA.usar('elegirnos-pilares'); });
     });
     seccion.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' && !e.target.closest('.tp-toque')) { cols.forEach(bajar); mover(); }
+      if (e.target.closest('.tp-toque, .tp-desc')) return;
+      cerrarDesc();
+      if (e.pointerType === 'touch') { cols.forEach(bajar); mover(); }
     });
 
-    // Guía (compartido/guia.js): cuando el templo ya se armó, la mano señala un pilar hasta que se pasa por uno
-    if (window.GUIA && cols[2]) GUIA.pista({ id: 'elegirnos-pilares', texto: 'pilares', objetivo: () => cols[2].g.querySelector('.tp-toque'), punto: [.5, .66], zona: '.tp-toque', tipo: 'pasar', lado: 'abajo', espera: 2.8, activa: () => seccion.isConnected && seccion.classList.contains('actual') });
+    // Guía (compartido/guia.js): cuando el templo ya se armó, la mano señala un pilar hasta que se hace clic en uno
+    if (window.GUIA && cols[2]) GUIA.pista({ id: 'elegirnos-pilares', texto: 'pilares', objetivo: () => cols[2].g.querySelector('.tp-toque'), punto: [.5, .66], zona: '.tp-toque', lado: 'abajo', espera: 2.8, activa: () => seccion.isConnected && seccion.classList.contains('actual') && elegida < 0 });
 
     // al entrar a la sección se arma el templo; al salir se desarma (para volver a verlo la próxima vez)
     new MutationObserver(() => {
       const visible = seccion.classList.contains('visible');
       if (visible && armado < 0) { armado = 0; pintarArmado(); setTimeout(mover, 200); }
-      else if (!visible && armado >= 0) { armado = -1; mx = my = ox = oy = 0; pintarArmado(); pintar(); }
+      else if (!visible && armado >= 0) { cerrarDesc(); armado = -1; mx = my = ox = oy = 0; pintarArmado(); pintar(); }
     }).observe(seccion, { attributes: true, attributeFilter: ['class'] });
     pintarArmado();
     pintar();
   }
 
-  window.TEMPLO = { html, activar };
+  // Esc (mejora.js): primero cierra la tarjeta del pilar; devuelve true si había una abierta
+  let cerrarDescripcion = () => false;
+  window.TEMPLO = { html, activar, cerrarDescripcion: () => cerrarDescripcion() };
 })();

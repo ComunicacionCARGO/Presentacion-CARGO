@@ -248,6 +248,7 @@
           // una columna por pilar con su ícono; al pasar el cursor la columna se levanta en rojo y aparece el nombre.
           html: () => `<div class="s-pil">
             <h3 class="cap-h ent">${esc(C.pilaresTitulo)}</h3>
+            ${C.pilaresAyuda ? `<p class="pi-ayuda ent"><i></i>${formato(C.pilaresAyuda)}</p>` : ''}
             <p class="pi-nota ent">${formato(C.pilaresNota)}</p>
             ${window.TEMPLO ? window.TEMPLO.html({ pilares: C.pilares, iconos: ICONOS_SCOPE, ruta, esc, titulo: C.pilaresTitulo }) : ''}
           </div>`,
@@ -400,7 +401,12 @@
   // Esc cierra el tema antes de volver a la portada; ← → recorren
   addEventListener('keydown', (e) => {
     if (!tema) return;
-    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); cerrarCapitulo(); }
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      // con la tarjeta de un pilar abierta, Esc la cierra primero
+      if (window.TEMPLO && TEMPLO.cerrarDescripcion()) return;
+      cerrarCapitulo();
+    }
     else if (e.key === 'ArrowRight') { e.preventDefault(); irSeccion(actual + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); irSeccion(actual - 1); }
   }, true);

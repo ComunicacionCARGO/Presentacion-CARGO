@@ -226,7 +226,9 @@ Se edita en  datos\mejora-continua.js  (con el Bloc de notas).
     herramientas\fondos-pantalla-partida.ps1.
   • calidad: S.C.O.P.E. (texto y significado letra por letra), objetivos,
     pilares (cada uno es una columna del templo, en el orden de la lista; ícono:
-    logistica, warehouse, flota, delivery, calidad, gente, hys, costos),
+    logistica, warehouse, flota, delivery, calidad, gente, hys, costos;
+    descripcion: el texto que aparece en una tarjeta al hacer clic en el pilar;
+    pilaresAyuda: la frase chica debajo del título "Pilares"),
     políticas (nombre, código, norma, cita y directrices) y
     certificaciones (norma, número, nombre y política).
   • Políticas y certificaciones se editan acá (en "calidad") pero se ven en

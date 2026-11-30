@@ -48,7 +48,7 @@ window.GUIAS = {
   adaptaSiguiente:    { texto: "**Hacé clic** para ver el paso siguiente",         tactil: "**Tocá** para ver el paso siguiente" },
   mejoraLados:        { texto: "**Hacé clic** en un lado para entrar",             tactil: "**Tocá** un lado para entrar" },
   temaSecciones:       { texto: "**Hacé clic** en las pestañas o usá la rueda",     tactil: "**Tocá** las pestañas o deslizá" },
-  pilares:             { texto: "**Pasá el mouse** por cada pilar",                 tactil: "**Tocá** cada pilar" },
+  pilares:             { texto: "**Hacé clic** en un pilar",                        tactil: "**Tocá** un pilar" },
   palancas:            { texto: "**Hacé clic** en una palanca para activarla",      tactil: "**Tocá** una palanca para activarla" },
   reciclaje:           { texto: "**Pasá el mouse** por cada mes",                   tactil: "**Tocá** cada mes" },
   clientesRubros:      { texto: "**Hacé clic** en un rubro para filtrar",           tactil: "**Tocá** un rubro para filtrar" }
