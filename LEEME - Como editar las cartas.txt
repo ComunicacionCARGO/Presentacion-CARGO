@@ -535,6 +535,15 @@ se cambian en el Excel  datos\distribucion.xlsx .
                       Al tocar una provincia en el mapa aparece el botón "Ver
                       el flujograma" (o se vuelve a tocar la provincia) y se
                       ven los esquemas donde está, con sus flechas resaltadas.
+       • Aéreos:      pedidos urgentes que salen en avión. Cada fila es un
+                      vuelo: Provincia, Ciudad (opcional: una ciudad de la hoja
+                      Destinos; si queda vacía, llega a la primera ciudad de esa
+                      provincia), Sale desde (una base) y Lead time (h). En el
+                      mapa se ve como una ruta punteada azul con un avión, y el
+                      lead time aparece en "Tiempos de entrega por zona", en el
+                      detalle de la provincia y en el botón "Urgentes aéreos"
+                      (abajo del mapa, prende y apaga los vuelos). Las filas
+                      repetidas se juntan. El nombre es aereoNombre, en Textos.
        • Regiones:    nombre, lead time desde/hasta (en horas) y color (#RRGGBB).
        • Provincias:  a qué región pertenece cada provincia.
        • Textos:      título, bajada y demás textos del panel (flujoTitulo,

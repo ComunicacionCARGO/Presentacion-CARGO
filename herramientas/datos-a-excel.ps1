@@ -42,6 +42,11 @@ $instr = @(
   (Txt '#* Al actualizar, la ventana avisa si alg#un destino de la hoja Destinos no aparece en ning#un flujo (as#i el mapa y los flujogramas quedan iguales).'),
   (Txt '#* Centro (hoja Bases): el nombre del centro que se ve en el flujograma (por ejemplo CD Plaza Log#istica).'),
   '',
+  (Txt 'ENV#IOS A#EREOS (hoja A#ereos)'),
+  (Txt '#* Cada fila es un vuelo de pedidos urgentes: Provincia, Ciudad (opcional), Sale desde (una base) y Lead time en horas.'),
+  (Txt '#* En el mapa se dibuja como una ruta punteada con un avi#on. Ciudad: el nombre de una ciudad de la hoja Destinos; si se deja vac#io, el vuelo llega a la primera ciudad de esa provincia.'),
+  (Txt '#* Las filas repetidas se juntan en una sola. El nombre que se ve en el mapa es aereoNombre, en la hoja Textos.'),
+  '',
   (Txt '#* No cambies el nombre de las hojas ni el orden de las columnas.')
 )
 $hojas.Add(@{ nombre = 'Instrucciones'; columnas = @(@{ t = ''; ancho = 120 }); filas = @($instr | ForEach-Object { ,@($_) }); estilo = 'instrucciones' })
@@ -54,6 +59,7 @@ $filas = @(
   ,@('flujoTitulo', $d['textos']['flujoTitulo'], (Txt 'L#inea chica arriba de los flujogramas'))
   ,@('flujoBajada', $d['textos']['flujoBajada'], (Txt 'Texto debajo del t#itulo de los flujogramas'))
   ,@('flujoNota', $d['textos']['flujoNota'], (Txt 'Nota al pie de los flujogramas'))
+  ,@('aereoNombre', [string]$d['textos']['aereoNombre'], (Txt 'Nombre de los env#ios a#ereos en el mapa y el panel'))
 )
 $hojas.Add(@{ nombre = 'Textos'; columnas = @(@{ t = 'Campo'; ancho = 14 }, @{ t = 'Texto'; ancho = 90 }, @{ t = (Txt 'D#onde aparece'); ancho = 34 }); filas = $filas })
 
@@ -74,6 +80,11 @@ $filas = @()
 if ($d.ContainsKey('flujos')) { $filas = @($d['flujos'] | ForEach-Object { ,@([string]$_['esquema'], [string]$_['desde'], [string]$_['pasaPor'], [string]$_['llegaA'], ((@($_['provincias']) | ForEach-Object { [string]$_ }) -join ', ')) }) }
 $hojas.Add(@{ nombre = 'Flujos'; columnas = @(@{ t = 'Esquema'; ancho = 34 }, @{ t = 'Sale desde'; ancho = 18 }, @{ t = 'Pasa por'; ancho = 18 }, @{ t = 'Llega a'; ancho = 46 }, @{ t = 'Provincias'; ancho = 52 })
   filas = $filas; validar = @(@{ r = 'B2:B300'; f = 'Bases!$A$2:$A$100' }) })
+
+$filas = @()
+if ($d.ContainsKey('aereos')) { $filas = @($d['aereos'] | ForEach-Object { ,@([string]$_['provincia'], [string]$_['ciudad'], [string]$_['desde'], [double]$_['horas']) }) }
+$hojas.Add(@{ nombre = (Txt 'A#ereos'); columnas = @(@{ t = 'Provincia'; ancho = 22 }, @{ t = 'Ciudad'; ancho = 28 }, @{ t = 'Sale desde'; ancho = 18 }, @{ t = 'Lead time (h)'; ancho = 14 })
+  filas = $filas; validar = @(@{ r = 'A2:A200'; f = 'Provincias!$A$2:$A$40' }, @{ r = 'C2:C200'; f = 'Bases!$A$2:$A$100' }) })
 
 $filas = @($d['regiones'] | ForEach-Object { ,@($_['nombre'], [double]$_['desde'], [double]$_['hasta'], $_['color']) })
 $hojas.Add(@{ nombre = 'Regiones'; columnas = @(@{ t = (Txt 'Regi#on'); ancho = 18 }, @{ t = 'Lead time desde (h)'; ancho = 20 }, @{ t = 'Lead time hasta (h)'; ancho = 20 }, @{ t = 'Color'; ancho = 12 }); filas = $filas })
@@ -104,7 +115,7 @@ function HojaXml($h) {
       $v = $f[$i]; $ref = (ColLetra $i) + $fila
       if ($v -is [double]) { [void]$sb.Append('<c r="' + $ref + '" s="3"><v>' + (JsonNum $v) + '</v></c>') }
       else {
-        $s = if ($instr) { if ($fila -eq 1 -or $v -eq 'CONSEJOS' -or ([string]$v).StartsWith('FLUJOGRAMAS')) { 4 } else { 2 } } else { 0 }
+        $s = if ($instr) { if ($fila -eq 1 -or $v -eq 'CONSEJOS' -or ([string]$v).StartsWith('FLUJOGRAMAS') -or ([string]$v).StartsWith('ENV')) { 4 } else { 2 } } else { 0 }
         [void]$sb.Append('<c r="' + $ref + '" s="' + $s + '" t="inlineStr"><is><t xml:space="preserve">' + (XmlEsc ([string]$v)) + '</t></is></c>')
       }
     }

@@ -99,7 +99,7 @@ $d = @{}
 
 # Textos
 $f = Hoja 'Textos'
-$d.textos = @{ sello = ''; antetitulo = ''; titulo = ''; bajada = ''; flujoTitulo = ''; flujoBajada = ''; flujoNota = '' }
+$d.textos = @{ sello = ''; antetitulo = ''; titulo = ''; bajada = ''; flujoTitulo = ''; flujoBajada = ''; flujoNota = ''; aereoNombre = '' }
 $claveDe = @{}; foreach ($k in @($d.textos.Keys)) { $claveDe[(Normal $k)] = $k }
 $cc = Columna $f[0] @('campo') 0; $ct = Columna $f[0] @('texto') 1
 for ($i = 1; $i -lt $f.Count; $i++) { $k = Normal (Celda $f[$i] $cc); if ($claveDe.ContainsKey($k)) { $d.textos[$claveDe[$k]] = Celda $f[$i] $ct } }
@@ -196,6 +196,33 @@ if ($f) {
     $d.flujos.Add(@{ esquema = $esquema; desde = $de; pasaPor = $pp; llegaA = $ll; provincias = $provs })
   }
 }
+# Envios aereos (pedidos urgentes): cada fila es un vuelo desde una base hasta una provincia
+# (a la ciudad de "Ciudad" si esta en Destinos; si no, a la primera ciudad de esa provincia).
+# Las filas repetidas se juntan en una sola.
+$d.aereos = New-Object System.Collections.Generic.List[object]
+$f = HojaOpcional 'Aereos'
+if ($f) {
+  $cp = Columna $f[0] @('provincia') 0; $cc = Columna $f[0] @('ciudad', 'destino') 1; $cs = Columna $f[0] @('sale', 'desde') 2; $ch = Columna $f[0] @('lead', 'horas', 'lt') 3
+  $vistos = @{}
+  for ($i = 1; $i -lt $f.Count; $i++) {
+    if (Vacia $f[$i]) { continue }
+    $fila = "la fila $($i + 1) de Aereos"
+    $p = Celda $f[$i] $cp
+    if (-not $p) { $avisos.Add("En $fila falta la provincia. Se omite."); continue }
+    RevisarProvincia $p $fila
+    $de = Celda $f[$i] $cs
+    if ($basesNorm -notcontains (Normal $de)) { $avisos.Add("En $fila, 'Sale desde' tiene que ser una base de la hoja Bases ('$de'). Se omite."); continue }
+    $ci = Celda $f[$i] $cc
+    if ($ci -and -not @($d.destinos | Where-Object { (Normal $_.ciudad) -eq (Normal $ci) }).Count) { $avisos.Add("En $fila la ciudad '$ci' no esta en la hoja Destinos: el vuelo va a la primera ciudad de $p.") }
+    $h = Numero (Celda $f[$i] $ch) $fila
+    if ($null -eq $h) { continue }
+    $clave = (Normal $p) + '|' + (Normal $ci) + '|' + (Normal $de)
+    if ($vistos.ContainsKey($clave)) { continue }
+    $vistos[$clave] = $true
+    $d.aereos.Add(@{ provincia = $p; ciudad = $ci; desde = $de; horas = $h })
+  }
+}
+
 # Revision: cada destino del mapa deberia estar en algun flujo (misma base y mismo tipo)
 if ($d.flujos.Count) {
   foreach ($x in $d.destinos) {
@@ -220,6 +247,7 @@ $prop = @($d.destinos | Where-Object { $_.tipo -eq 'propio' }).Count
 "  $prop destinos propios, $($d.destinos.Count - $prop) destinos con socios estrategicos"
 "  $($d.regiones.Count) regiones, $($d.provincias.Count) provincias"
 "  $($d.flujos.Count) flechas en los flujogramas"
+"  $($d.aereos.Count) envios aereos"
 if ($avisos.Count) {
   ''
   'ATENCION, revisa esto en el Excel:'

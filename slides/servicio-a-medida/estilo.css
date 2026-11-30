@@ -117,6 +117,20 @@
 }
 .mapa-ar.sin-propio .punto.propio .p-toque, .mapa-ar.sin-redespacho .punto.redespacho .p-toque { pointer-events: none; }
 
+/* Vuelos (pedidos urgentes en avión): ruta punteada azul que se arquea sobre el mar y un avión que la recorre */
+.seccion-distribucion { --aereo: #4F8099; }
+.vuelo { opacity: 0; transition: opacity .5s ease; }
+.vuelo .v-linea { fill: none; stroke: var(--aereo); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 2.2 3.4; animation: fluir-aereo 1.4s linear infinite; }
+@keyframes fluir-aereo { to { stroke-dashoffset: -11.2; } }
+.vuelo .v-avion path { fill: var(--aereo); stroke: #fff; stroke-width: .9; paint-order: stroke; }
+.seccion-distribucion.visible .vuelo { opacity: 1; transition-delay: 2.2s; }
+.mapa-ar.sin-aereo .vuelo { opacity: 0 !important; transition-delay: 0s !important; }
+.vuelo.apagada { opacity: .06 !important; transition-delay: 0s !important; }
+.vuelo.activa .v-linea { stroke-width: 1.8; }
+/* con el cursor en el botón o en la fila de los aéreos: se resaltan los vuelos */
+.mapa-ar.foco-aereo .ruta { opacity: .12 !important; transition-delay: 0s !important; }
+.mapa-ar.foco-aereo .vuelo .v-linea { stroke-width: 2; }
+
 /* Provincia elegida: solo sus rutas */
 .ruta.apagada { opacity: .05 !important; transition-delay: 0s !important; }
 .ruta.activa .r-linea { stroke-width: 2.2; }
@@ -205,6 +219,8 @@
 .mapa-etiqueta em { padding-bottom: 10px; border-radius: 0 0 12px 12px; font-weight: 300; font-style: italic; }
 .mapa-etiqueta em.propio { color: var(--rojo); font-weight: 400; }
 .mapa-etiqueta em.redespacho { color: #C27A0E; font-weight: 400; }
+.mapa-etiqueta em.aereo, .mapa-etiqueta span.aereo { color: var(--aereo); font-weight: 500; font-style: normal; }
+.mapa-etiqueta em.redespacho:has(+ em.aereo), .mapa-etiqueta em.propio:has(+ em.aereo) { padding-bottom: 0; border-radius: 0; }
 .mapa-etiqueta { filter: drop-shadow(0 12px 18px rgba(120, 40, 20, .18)); }
 
 .mapa-pie {
@@ -291,6 +307,13 @@
   transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background-color .35s ease, opacity .35s ease;
 }
 .capa-redespacho { --c: var(--ambar); }
+/* Botón de los envíos aéreos: sobre el mapa, abajo a la izquierda (cerca de los vuelos) */
+.capa-aereo { --c: var(--aereo); }
+.mapa-aereo { position: absolute; left: 516px; top: 732px; z-index: 3; width: 276px; height: auto; grid-template-columns: 26px minmax(0, 1fr) 28px; gap: 10px; padding: 12px 14px; opacity: 0; translate: 0 16px; transition: opacity .8s ease 1.8s, translate 1s cubic-bezier(.2, .8, .2, 1) 1.8s, transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background-color .35s ease; }
+.seccion-distribucion.visible .mapa-aereo { opacity: 1; translate: 0 0; }
+.mapa-aereo .capa-ico svg { width: 24px; height: 24px; }
+.mapa-aereo .capa-txt small { white-space: normal; }
+.mapa-aereo .capa-txt small strong { font-weight: 600; color: var(--aereo); }
 .capa-zonas { --c: var(--azul); }
 .capa-btn:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -24px rgba(120, 40, 20, .6), inset 0 1px 0 #fff; }
 .capa-btn:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
@@ -426,6 +449,13 @@
 .seccion-distribucion.visible .vz-barra { transform: scaleX(1); transition-delay: calc(.9s + var(--i) * .1s); }
 .vz-horas { font-family: var(--fuente-titulo); font-weight: 500; font-size: 16px; text-align: right; white-space: nowrap; }
 .vista-zonas.apagada .vz-barra { filter: saturate(.55); opacity: .75; }
+/* con la fila de los aéreos, las filas se achican para que entren las seis */
+.vz-lista.con-aereo li { height: 47px; }
+.vz-aereo { --c: var(--aereo); }
+.vz-aereo .vz-nombre b::before { display: none; }
+.vz-aereo .vz-nombre b svg { flex: none; width: 13px; height: 13px; margin-right: -3px; fill: var(--aereo); }
+.vz-aereo .vz-barra { background: repeating-linear-gradient(90deg, var(--aereo) 0 7px, color-mix(in srgb, var(--aereo) 55%, #fff) 7px 10px); }
+.vz-aereo .vz-horas { color: var(--aereo); }
 
 /* Provincia elegida */
 .vp-cabeza { position: relative; }
@@ -443,6 +473,11 @@
 /* "Lead time: 24–48 h", en una pastilla para que se lea como dato */
 .vp-region span { margin-left: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(58, 58, 58, .08); font-family: var(--fuente-titulo); font-weight: 500; font-size: 16px; letter-spacing: .04em; text-transform: none; color: rgba(58, 58, 58, .75); }
 .vp-region span b { font-weight: 700; color: var(--gris); }
+/* pedidos urgentes en avión, debajo del nombre */
+.vp-aereo { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--aereo); }
+.vp-aereo svg { flex: none; width: 14px; height: 14px; fill: var(--aereo); }
+.vp-aereo span { margin-left: 6px; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--aereo) 12%, transparent); font-family: var(--fuente-titulo); font-weight: 500; font-size: 16px; letter-spacing: .04em; text-transform: none; color: var(--aereo); }
+.vp-aereo span b { font-weight: 700; }
 .vp-nombre { margin-top: 6px; font-family: var(--fuente-titulo); font-weight: 700; font-size: 44px; line-height: 1; color: var(--gris); }
 .vp-cerrar {
   position: absolute;

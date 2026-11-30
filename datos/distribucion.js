@@ -14,7 +14,8 @@ window.DISTRIBUCION = {
     "bajada": "Una red propia que une nuestros centros logísticos y una red de socios estratégicos que extiende la cobertura a cada región, con tiempos de entrega definidos.",
     "flujoTitulo": "Esquema de servicio",
     "flujoBajada": "El servicio logístico LTL contempla consolidación, transporte y distribución de repuestos y accesorios para todo el territorio nacional.",
-    "flujoNota": "*Se consideró tal servicio logístico teniendo en cuenta que las cargas estarán identificadas por destino."
+    "flujoNota": "*Se consideró tal servicio logístico teniendo en cuenta que las cargas estarán identificadas por destino.",
+    "aereoNombre": "Urgentes aéreos"
   },
   "bases": [
     { "nombre": "Córdoba", "provincia": "Córdoba", "lat": -31.4135, "lon": -64.1811, "detalle": "Administración central y centro logístico", "centro": "CD P&A" },
@@ -102,5 +103,11 @@ window.DISTRIBUCION = {
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "", "llegaA": "Buenos Aires", "provincias": ["Buenos Aires"] },
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Socio estratégico", "llegaA": "Salta, Tucumán, Sgo. del Estero, Jujuy", "provincias": ["Salta", "Tucumán", "Santiago del Estero", "Jujuy"] },
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Socio estratégico", "llegaA": "Mendoza, San Juan, San Luis, Int. Santa Fe", "provincias": ["Mendoza", "San Juan", "San Luis", "Santa Fe"] }
+  ],
+  "aereos": [
+    { "provincia": "Santa Cruz", "ciudad": "", "desde": "Buenos Aires", "horas": 48 },
+    { "provincia": "Chubut", "ciudad": "", "desde": "Buenos Aires", "horas": 48 },
+    { "provincia": "Río Negro", "ciudad": "", "desde": "Buenos Aires", "horas": 48 },
+    { "provincia": "Tierra del Fuego", "ciudad": "", "desde": "Buenos Aires", "horas": 48 }
   ]
 };

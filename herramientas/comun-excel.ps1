@@ -69,7 +69,7 @@ function EscribirDatosJs($d, [string]$salida) {
   & $l '   ===================================================================== */'
   & $l 'window.DISTRIBUCION = {'
   & $l '  "textos": {'
-  $claves = @('sello', 'antetitulo', 'titulo', 'bajada', 'flujoTitulo', 'flujoBajada', 'flujoNota')
+  $claves = @('sello', 'antetitulo', 'titulo', 'bajada', 'flujoTitulo', 'flujoBajada', 'flujoNota', 'aereoNombre')
   for ($i = 0; $i -lt $claves.Count; $i++) {
     $coma = if ($i -lt $claves.Count - 1) { ',' } else { '' }
     & $l ('    "' + $claves[$i] + '": ' + (JsonTxt $d.textos[$claves[$i]]) + $coma)
@@ -114,6 +114,14 @@ function EscribirDatosJs($d, [string]$salida) {
     $e = $fl[$i]; $coma = if ($i -lt $nf - 1) { ',' } else { '' }
     $provs = (@($e.provincias) | Where-Object { $_ } | ForEach-Object { JsonTxt $_ }) -join ', '
     & $l ('    { "esquema": ' + (JsonTxt $e.esquema) + ', "desde": ' + (JsonTxt $e.desde) + ', "pasaPor": ' + (JsonTxt $e.pasaPor) + ', "llegaA": ' + (JsonTxt $e.llegaA) + ', "provincias": [' + $provs + '] }' + $coma)
+  }
+  & $l '  ],'
+  # Envios aereos (pedidos urgentes): vuelo desde una base a una provincia (ciudad opcional), lead time en horas
+  & $l '  "aereos": ['
+  $ae = $d.aereos; $na = 0; if ($null -ne $ae) { $na = $ae.Count }
+  for ($i = 0; $i -lt $na; $i++) {
+    $e = $ae[$i]; $coma = if ($i -lt $na - 1) { ',' } else { '' }
+    & $l ('    { "provincia": ' + (JsonTxt $e.provincia) + ', "ciudad": ' + (JsonTxt $e.ciudad) + ', "desde": ' + (JsonTxt $e.desde) + ', "horas": ' + (JsonNum $e.horas) + ' }' + $coma)
   }
   & $l '  ]'
   & $l '};'

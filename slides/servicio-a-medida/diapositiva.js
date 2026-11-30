@@ -56,6 +56,18 @@
     .filter((d) => d.base && d.cod);
   const conexiones = D.entreBases.map((e) => ({ a: baseDe[normal(e.desde)], b: baseDe[normal(e.hasta)], ambos: !!e.idaYVuelta }))
     .filter((e) => e.a && e.b && e.a !== e.b);
+  // Envíos aéreos (pedidos urgentes, hoja Aéreos del Excel): un vuelo desde una base hasta la ciudad
+  // elegida de la provincia (o la primera de esa provincia en Destinos)
+  const NOMBRE_AEREO = T.aereoNombre || 'Urgentes aéreos';
+  const aereos = (D.aereos || []).map((a) => {
+    const cod = codDe(a.provincia), base = baseDe[normal(a.desde)];
+    const aqui = destinos.filter((d) => d.cod === cod);
+    const llegada = aqui.find((d) => a.ciudad && normal(d.ciudad) === normal(a.ciudad)) || aqui[0];
+    return cod && base && llegada ? { cod, base, destino: llegada, horas: +a.horas || 0 } : null;
+  }).filter(Boolean);
+  const aereoDe = {};                               // código de provincia -> vuelo (el más rápido)
+  aereos.forEach((a) => { if (!aereoDe[a.cod] || a.horas < aereoDe[a.cod].horas) aereoDe[a.cod] = a; });
+  const horasAereo = (a) => `${a.horas} h`;
 
   // =========================================================
   // PROYECCIÓN Y CONTORNOS
@@ -270,8 +282,19 @@
   defs += '</defs>';
   red.innerHTML = defs +
     '<g class="brillos">' + bases.map((b) => `<circle cx="${b.x}" cy="${b.y}" r="34" fill="url(#brillo-base)"/>`).join('') + '</g>' +
-    '<g class="rutas"></g><g class="puntos"></g>';
+    '<g class="rutas"></g><g class="vuelos"></g><g class="puntos"></g>';
   const gRutas = $('.rutas', red), gPuntos = $('.puntos', red), gBrillos = $('.brillos', red);
+  // Vuelos: ruta punteada que se arquea hacia el otro lado (sobre el mar) y un avión que la recorre
+  const AVION = 'M5.2,0C5.2,-.5 4.4,-.9 3.6,-.9L1.2,-.9L-1.2,-4.8L-2.5,-4.8L-1,-.9L-3.4,-.9L-4.5,-2.3L-5.4,-2.3L-4.8,0L-5.4,2.3L-4.5,2.3L-3.4,.9L-1,.9L-2.5,4.8L-1.2,4.8L1.2,.9L3.6,.9C4.4,.9 5.2,.5 5.2,0Z';
+  const gVuelos = $('.vuelos', red);
+  aereos.forEach((a, i) => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'vuelo');
+    g.innerHTML = `<path id="vuelo-${i}" class="v-linea"/>` +
+      `<g class="v-avion"><path d="${AVION}" transform="scale(1.35)"/><animateMotion dur="3.6s" begin="${(i * .9).toFixed(1)}s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1"><mpath href="#vuelo-${i}"/></animateMotion></g>`;
+    gVuelos.appendChild(g);
+    Object.assign(a, { el: g, linea: g.querySelector('.v-linea') });
+  });
   rutas.forEach((r, i) => {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', `ruta ${r.tipo}${r.interna ? ' interna' : ''}`);
@@ -296,7 +319,8 @@
     d.el = g;
     g.addEventListener('pointerenter', () => mostrarEtiqueta(
       `<b>${esc(d.ciudad)}</b><span>${esc(nombreDe(d.cod))}</span>` +
-      `<em class="${d.tipo === 'propio' ? 'propio' : 'redespacho'}">${d.tipo === 'propio' ? 'Red propia' : 'Socio estratégico'} desde ${esc(d.base.nombre)}</em>`));
+      `<em class="${d.tipo === 'propio' ? 'propio' : 'redespacho'}">${d.tipo === 'propio' ? 'Red propia' : 'Socio estratégico'} desde ${esc(d.base.nombre)}</em>` +
+      aereos.filter((a) => a.destino === d).map((a) => `<em class="aereo">✈ ${esc(NOMBRE_AEREO)} desde ${esc(a.base.nombre)} · ${horasAereo(a)}</em>`).join('')));
     g.addEventListener('pointerleave', ocultarEtiqueta);
     g.addEventListener('click', (e) => { e.stopPropagation(); seleccionar(d.cod); });
   });
@@ -327,6 +351,11 @@
       r.linea.setAttribute('d', d);
       r.flujo.setAttribute('d', d);
       if (!r.largo) { r.largo = r.linea.getTotalLength(); r.el.style.setProperty('--largo', r.largo.toFixed(1)); }
+    });
+    aereos.forEach((a) => {
+      if (soloCods && !soloCods.has(a.base.cod) && !soloCods.has(a.cod)) return;
+      const ay = a.base.y - alturaDe(a.base.cod), by = a.destino.y - alturaDe(a.cod);
+      a.linea.setAttribute('d', curva(a.base.x, ay, a.destino.x, by, -.2, 5));
     });
     destinos.forEach((d) => {
       if (soloCods && !soloCods.has(d.cod)) return;
@@ -369,8 +398,28 @@
     b.addEventListener('click', () => { estado[c.k] = !estado[c.k]; aplicarCapas(); });
     c.btn = b;
   });
+  // Envíos aéreos: un botón aparte, sobre el mapa (abajo a la izquierda, cerca de los vuelos);
+  // al pasar el cursor, se resaltan los vuelos
+  estado.aereo = true;
+  let btnAereo = null;
+  if (aereos.length) {
+    const provsAereo = [...new Set(aereos.map((a) => a.cod))];
+    const desdeAereo = [...new Set(aereos.map((a) => a.base.nombre))].join(' y ');
+    const hs = [...new Set(aereos.map((a) => a.horas))].sort((a, b) => a - b);
+    btnAereo = crear('button', 'capa-btn capa-aereo mapa-aereo', $('.seccion-distribucion'),
+      `<span class="capa-ico"><svg viewBox="-6 -6 12 12"><path d="${AVION}" transform="rotate(-35)"/></svg></span>` +
+      `<span class="capa-txt"><b>${esc(NOMBRE_AEREO)}</b><small>Lead time: <strong>${hs.join('–')} h</strong> · desde ${esc(desdeAereo)}</small>` +
+      `<small>${esc(provsAereo.map(nombreDe).join(', '))}</small></span><span class="capa-switch"><i></i></span>`);
+    btnAereo.type = 'button';
+    btnAereo.addEventListener('click', () => { estado.aereo = !estado.aereo; aplicarCapas(); });
+    btnAereo.addEventListener('pointerenter', () => mapa.classList.toggle('foco-aereo', estado.aereo));
+    btnAereo.addEventListener('pointerleave', () => mapa.classList.remove('foco-aereo'));
+  }
   function aplicarCapas() {
     CAPAS.forEach((c) => c.btn.setAttribute('aria-pressed', estado[c.k] ? 'true' : 'false'));
+    if (btnAereo) btnAereo.setAttribute('aria-pressed', estado.aereo ? 'true' : 'false');
+    mapa.classList.toggle('sin-aereo', !estado.aereo);
+    if (!estado.aereo) mapa.classList.remove('foco-aereo');
     mapa.classList.toggle('sin-propio', !estado.propio);
     mapa.classList.toggle('sin-redespacho', !estado.redespacho);
     mapa.classList.toggle('con-zonas', estado.zonas);
@@ -392,7 +441,22 @@
       `<div class="vz-nombre"><b>${esc(r.nombre)}</b><small>${esc(provsDe(r).join(', '))}</small></div>` +
       `<div class="vz-pista">${marcas.map((h) => `<i style="left:${(h / maxH * 100).toFixed(2)}%"></i>`).join('')}` +
       `<span class="vz-barra" style="left:${(r.desde / maxH * 100).toFixed(2)}%;width:${((r.hasta - r.desde) / maxH * 100).toFixed(2)}%"></span></div>` +
-      `<span class="vz-horas">${horas(r)}</span></li>`).join('') + '</ul>';
+      `<span class="vz-horas">${horas(r)}</span></li>`).join('') +
+    // los envíos aéreos (pedidos urgentes), con su lead time
+    (aereos.length ? (() => {
+      const h = Math.max(...aereos.map((a) => a.horas));
+      return `<li class="vz-aereo" style="--i:${ordenadas.length}">` +
+        `<div class="vz-nombre"><b><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="${AVION}" transform="rotate(-35)"/></svg>${esc(NOMBRE_AEREO)}</b><small>${esc([...new Set(aereos.map((a) => nombreDe(a.cod)))].join(', '))}</small></div>` +
+        `<div class="vz-pista">${marcas.map((m) => `<i style="left:${(m / maxH * 100).toFixed(2)}%"></i>`).join('')}` +
+        `<span class="vz-barra" style="left:0;width:${(h / maxH * 100).toFixed(2)}%"></span></div>` +
+        `<span class="vz-horas">${h} h</span></li>`;
+    })() : '') + '</ul>';
+  if (aereos.length) $('.vz-lista', vistaZonas).classList.add('con-aereo');
+  const filaAereo = $('.vz-aereo', vistaZonas);
+  if (filaAereo) {
+    filaAereo.addEventListener('pointerenter', () => mapa.classList.toggle('foco-aereo', estado.aereo));
+    filaAereo.addEventListener('pointerleave', () => mapa.classList.remove('foco-aereo'));
+  }
   vistaZonas.querySelectorAll('li').forEach((li) => {
     li.addEventListener('pointerenter', () => enfocarRegion(li.dataset.region));
     li.addEventListener('pointerleave', () => enfocarRegion(null));
@@ -418,6 +482,8 @@
       // el lead time lleva su rótulo (pedido de la persona: solo el número no se entendía)
       (r ? `<p class="vp-region" style="--c:${r.color}"><i></i>${esc(r.nombre)}<span>Lead time: <b>${horas(r)}</b></span></p>` : '') +
       `<h2 class="vp-nombre">${esc(nombre)}</h2>` +
+      // pedidos urgentes en avión (hoja Aéreos del Excel)
+      (aereoDe[k] ? `<p class="vp-aereo"><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="${AVION}" transform="rotate(-35)"/></svg>${esc(NOMBRE_AEREO)} desde ${esc(aereoDe[k].base.nombre)}<span>Lead time: <b>${horasAereo(aereoDe[k])}</b></span></p>` : '') +
       '<button class="vp-cerrar" type="button">Ver todo el país <span aria-hidden="true">✕</span></button></div>';
     html += '<div class="vp-numeros">' +
       `<div><b>${basesAqui.length}</b><span>${basesAqui.length === 1 ? 'base propia' : 'bases propias'}</span></div>` +
@@ -475,6 +541,7 @@
       const n = destinos.filter((d) => d.cod === k).length + bases.filter((b) => b.cod === k).length;
       mostrarEtiqueta(`<b>${esc(nombreDe(k))}</b>` +
         (r ? `<span><i style="--c:${r.color}"></i>${esc(r.nombre)} · Lead time: ${horas(r)}</span>` : '') +
+        (aereoDe[k] ? `<span class="aereo">✈ ${esc(NOMBRE_AEREO)}: ${horasAereo(aereoDe[k])}</span>` : '') +
         `<em>${n ? n + (n === 1 ? ' punto en la red' : ' puntos en la red') : 'Sin puntos cargados'}</em>`);
     });
     el.addEventListener('pointerleave', () => {
@@ -502,6 +569,11 @@
       const activa = !k || r.origen.cod === k || r.destino.cod === k;
       r.el.classList.toggle('activa', !!k && activa);
       r.el.classList.toggle('apagada', !!k && !activa);
+    });
+    aereos.forEach((a) => {
+      const activo = !k || a.base.cod === k || a.cod === k;
+      a.el.classList.toggle('activa', !!k && activo);
+      a.el.classList.toggle('apagada', !!k && !activo);
     });
     destinos.forEach((d) => {
       const activo = !k || d.base.cod === k || d.cod === k;
@@ -536,7 +608,7 @@
   // Un clic fuera del mapa (en el fondo, no en una provincia, base, punto ni en el panel) deselecciona
   seccion.addEventListener('click', (e) => {
     if (!estado.sel || estado.auto || (window.FLUJOGRAMA && FLUJOGRAMA.abierto)) return;
-    if (e.target.closest('.toque, .base svg, .punto, .panel, .flujo-capa')) return;
+    if (e.target.closest('.toque, .base svg, .punto, .panel, .flujo-capa, .mapa-aereo')) return;
     seleccionar(null);
   });
   // Esc: primero deselecciona; si no hay nada elegido, vuelve a la portada (base.js)
