@@ -384,11 +384,15 @@
     redespacho: '<svg viewBox="0 0 24 24"><path d="M1 5.5h12.5V17H1zM14.5 9h4.3l3.2 4v4h-7.5z"/><circle cx="5" cy="18.3" r="2.6" stroke="#FFFBF3" stroke-width="1.5"/><circle cx="17.6" cy="18.3" r="2.6" stroke="#FFFBF3" stroke-width="1.5"/></svg>',
     zonas: '<svg viewBox="0 0 24 24">' + D.regiones.slice(0, 4).map((r, i) => `<rect x="${(i % 2) * 11.5 + 1}" y="${Math.floor(i / 2) * 11.5 + 1}" width="10" height="10" rx="2.5" fill="${r.color}"/>`).join('') + '</svg>'
   };
+  // los envíos aéreos son la cuarta capa (si hay vuelos cargados); con el cursor encima se resaltan
+  ICONOS_CAPA.aereo = `<svg viewBox="-6 -6 12 12"><path d="${AVION}" transform="rotate(-35)"/></svg>`;
+  const hsAereo = [...new Set(aereos.map((a) => a.horas))].sort((a, b) => a - b).join('–');
   const CAPAS = [
     { k: 'propio', t: 'Red propia', s: `${bases.length} bases · ${nPropios + conexiones.length} rutas` },
     { k: 'redespacho', t: 'Socios estratégicos', s: `${nRedes} destinos` },
     { k: 'zonas', t: 'Zonas', s: `${D.regiones.length} regiones y lead time` }
-  ];
+  ].concat(aereos.length ? [{ k: 'aereo', t: NOMBRE_AEREO, s: `Lead time: ${hsAereo} h` }] : []);
+  estado.aereo = true;
   const contCapas = $('.capas');
   CAPAS.forEach((c, i) => {
     const b = crear('button', `capa-btn capa-${c.k}`, contCapas,
@@ -396,28 +400,16 @@
     b.type = 'button';
     b.style.setProperty('--i', i);
     b.addEventListener('click', () => { estado[c.k] = !estado[c.k]; aplicarCapas(); });
+    if (c.k === 'aereo') {
+      b.title = `${NOMBRE_AEREO} desde ${[...new Set(aereos.map((a) => a.base.nombre))].join(' y ')}: ${[...new Set(aereos.map((a) => nombreDe(a.cod)))].join(', ')}`;
+      b.addEventListener('pointerenter', () => mapa.classList.toggle('foco-aereo', estado.aereo));
+      b.addEventListener('pointerleave', () => mapa.classList.remove('foco-aereo'));
+    }
     c.btn = b;
   });
-  // Envíos aéreos: un botón aparte, sobre el mapa (abajo a la izquierda, cerca de los vuelos);
-  // al pasar el cursor, se resaltan los vuelos
-  estado.aereo = true;
-  let btnAereo = null;
-  if (aereos.length) {
-    const provsAereo = [...new Set(aereos.map((a) => a.cod))];
-    const desdeAereo = [...new Set(aereos.map((a) => a.base.nombre))].join(' y ');
-    const hs = [...new Set(aereos.map((a) => a.horas))].sort((a, b) => a - b);
-    btnAereo = crear('button', 'capa-btn capa-aereo mapa-aereo', $('.seccion-distribucion'),
-      `<span class="capa-ico"><svg viewBox="-6 -6 12 12"><path d="${AVION}" transform="rotate(-35)"/></svg></span>` +
-      `<span class="capa-txt"><b>${esc(NOMBRE_AEREO)}</b><small>Lead time: <strong>${hs.join('–')} h</strong> · desde ${esc(desdeAereo)}</small>` +
-      `<small>${esc(provsAereo.map(nombreDe).join(', '))}</small></span><span class="capa-switch"><i></i></span>`);
-    btnAereo.type = 'button';
-    btnAereo.addEventListener('click', () => { estado.aereo = !estado.aereo; aplicarCapas(); });
-    btnAereo.addEventListener('pointerenter', () => mapa.classList.toggle('foco-aereo', estado.aereo));
-    btnAereo.addEventListener('pointerleave', () => mapa.classList.remove('foco-aereo'));
-  }
+  contCapas.classList.toggle('cuatro', CAPAS.length > 3);
   function aplicarCapas() {
     CAPAS.forEach((c) => c.btn.setAttribute('aria-pressed', estado[c.k] ? 'true' : 'false'));
-    if (btnAereo) btnAereo.setAttribute('aria-pressed', estado.aereo ? 'true' : 'false');
     mapa.classList.toggle('sin-aereo', !estado.aereo);
     if (!estado.aereo) mapa.classList.remove('foco-aereo');
     mapa.classList.toggle('sin-propio', !estado.propio);
@@ -608,7 +600,7 @@
   // Un clic fuera del mapa (en el fondo, no en una provincia, base, punto ni en el panel) deselecciona
   seccion.addEventListener('click', (e) => {
     if (!estado.sel || estado.auto || (window.FLUJOGRAMA && FLUJOGRAMA.abierto)) return;
-    if (e.target.closest('.toque, .base svg, .punto, .panel, .flujo-capa, .mapa-aereo')) return;
+    if (e.target.closest('.toque, .base svg, .punto, .panel, .flujo-capa')) return;
     seleccionar(null);
   });
   // Esc: primero deselecciona; si no hay nada elegido, vuelve a la portada (base.js)

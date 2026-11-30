@@ -542,7 +542,7 @@ se cambian en el Excel  datos\distribucion.xlsx .
                       mapa se ve como una ruta punteada azul con un avión, y el
                       lead time aparece en "Tiempos de entrega por zona", en el
                       detalle de la provincia y en el botón "Urgentes aéreos"
-                      (abajo del mapa, prende y apaga los vuelos). Las filas
+                      (junto a los otros filtros, prende y apaga los vuelos). Las filas
                       repetidas se juntan. El nombre es aereoNombre, en Textos.
        • Regiones:    nombre, lead time desde/hasta (en horas) y color (#RRGGBB).
        • Provincias:  a qué región pertenece cada provincia.

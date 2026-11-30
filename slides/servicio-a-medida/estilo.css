@@ -307,13 +307,18 @@
   transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background-color .35s ease, opacity .35s ease;
 }
 .capa-redespacho { --c: var(--ambar); }
-/* Botón de los envíos aéreos: sobre el mapa, abajo a la izquierda (cerca de los vuelos) */
+/* Envíos aéreos: la cuarta capa */
 .capa-aereo { --c: var(--aereo); }
-.mapa-aereo { position: absolute; left: 516px; top: 732px; z-index: 3; width: 276px; height: auto; grid-template-columns: 26px minmax(0, 1fr) 28px; gap: 10px; padding: 12px 14px; opacity: 0; translate: 0 16px; transition: opacity .8s ease 1.8s, translate 1s cubic-bezier(.2, .8, .2, 1) 1.8s, transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background-color .35s ease; }
-.seccion-distribucion.visible .mapa-aereo { opacity: 1; translate: 0 0; }
-.mapa-aereo .capa-ico svg { width: 24px; height: 24px; }
-.mapa-aereo .capa-txt small { white-space: normal; }
-.mapa-aereo .capa-txt small strong { font-weight: 600; color: var(--aereo); }
+/* Con cuatro capas (hay envíos aéreos) no entran a lo ancho: cuatro columnas iguales y, en cada
+   botón, el ícono y la llave arriba y los textos debajo */
+.capas.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.capas.cuatro .capa-btn { grid-template-columns: 1fr auto; grid-template-areas: "ico llave" "txt txt"; align-content: center; gap: 5px 6px; padding: 9px 12px; }
+.capas.cuatro .capa-ico { grid-area: ico; }
+.capas.cuatro .capa-ico svg { width: 21px; height: 21px; }
+.capas.cuatro .capa-switch { grid-area: llave; }
+.capas.cuatro .capa-txt { grid-area: txt; }
+.capas.cuatro .capa-txt b { font-size: 13px; }
+.capas.cuatro .capa-txt small { margin-top: 2px; }
 .capa-zonas { --c: var(--azul); }
 .capa-btn:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -24px rgba(120, 40, 20, .6), inset 0 1px 0 #fff; }
 .capa-btn:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
