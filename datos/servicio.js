@@ -103,7 +103,7 @@ window.SERVICIO = {
         clave: "viajes",
         titulo: "Gestión de viajes",
         texto: "Al despachar, cada bulto sube al **viaje de su ruta** y se emite la **carta de porte**, que queda pendiente hasta la entrega.",
-        interfaz: { nombre: "Precarga", texto: "Informa los datos de la carga por entregar a los redespachantes y a la App de choferes.", de: "TMS CARGO", a: "Redespachantes y App" }
+        interfaz: { nombre: "Precarga", texto: "Informa los datos de la carga por entregar a los socios estratégicos y a la App de choferes.", de: "TMS CARGO", a: "Socios estratégicos y App" }
       },
       {
         clave: "entrega",
@@ -604,7 +604,7 @@ window.SERVICIO = {
       { seccion: "como", titulo: "¿Cómo lo hacemos?", texto: "El recorrido de cada pedido, del sistema de {cliente} al concesionario, con **tracking en tiempo real** y carta de porte **100 % digital**." },
       { seccion: "devoluciones", titulo: "Devoluciones", texto: "El concesionario **autogestiona** la devolución y seguimos cada pieza hasta **entregarla a {cliente}**." },
       { seccion: "tableros", titulo: "Tableros y ventajas", texto: "**Indicadores** de entregas y de logística inversa para decidir con datos y **mejorar cada mes**." },
-      { seccion: "mapa", titulo: "¿Dónde lo hacemos?", texto: "Red propia y redespachantes para **llegar a todo el país** con tiempos de entrega definidos." },
+      { seccion: "mapa", titulo: "¿Dónde lo hacemos?", texto: "Red propia y socios estratégicos para **llegar a todo el país** con tiempos de entrega definidos." },
       { seccion: "centros", titulo: "Centros logísticos", texto: "**28.480 m²** de crossdocking, con dos centros **a minutos** del depósito de {cliente}." }
     ]
   }

@@ -29,15 +29,15 @@ $instr = @(
   (Txt '#* Latitud y longitud: en Google Maps hac#e clic derecho sobre el lugar y despu#es clic en los n#umeros (se copian como #<-31.4135, -64.1811#>). El primero es la latitud y el segundo la longitud.'),
   (Txt '#* En Argentina la latitud y la longitud siempre son negativas.'),
   (Txt '#* #<Sale desde#> tiene que ser el nombre exacto de una base de la hoja Bases (hay una lista desplegable).'),
-  (Txt '#* Tipo: #<Propio#> (red propia, se ve en rojo) o #<Redespacho#> (con redespachantes, se ve en naranja).'),
+  (Txt '#* Tipo: #<Propio#> (red propia, se ve en rojo) o #<Socio estrat#egico#> (con socios estrat#egicos, se ve en naranja).'),
   (Txt '#* Para agregar una fila, escrib#ila debajo de la #ultima. Para quitarla, borr#a la fila entera.'),
   (Txt '#* Los colores de las regiones van en formato #RRGGBB (por ejemplo #759AAB).'),
   '',
   'FLUJOGRAMAS (hoja Flujos)',
   (Txt '#* Cada fila es una flecha del flujograma, de izquierda a derecha: Sale desde (una base) #- Pasa por #- Llega a.'),
   (Txt '#* Esquema: el nombre del flujograma. Las filas con el mismo esquema se dibujan juntas, en ese orden (si se deja vac#io, sigue el de arriba).'),
-  (Txt '#* Pasa por: vac#io (va directo), el nombre de una base (por ejemplo Rosario) o la palabra Redespachante.'),
-  (Txt '#* Llega a: lo que se lee al final de la flecha (por ejemplo #<Salta, Tucum#an, Jujuy#>), el nombre de una base o la palabra Redespachante.'),
+  (Txt '#* Pasa por: vac#io (va directo), el nombre de una base (por ejemplo Rosario) o las palabras Socio estrat#egico.'),
+  (Txt '#* Llega a: lo que se lee al final de la flecha (por ejemplo #<Salta, Tucum#an, Jujuy#>), el nombre de una base o las palabras Socio estrat#egico.'),
   (Txt '#* Provincias: a qu#e provincias atiende esa flecha, separadas por comas. Al tocar una provincia en el mapa se ven los flujogramas donde aparece.'),
   (Txt '#* Al actualizar, la ventana avisa si alg#un destino de la hoja Destinos no aparece en ning#un flujo (as#i el mapa y los flujogramas quedan iguales).'),
   (Txt '#* Centro (hoja Bases): el nombre del centro que se ve en el flujograma (por ejemplo CD Plaza Log#istica).'),
@@ -61,9 +61,9 @@ $filas = @($d['bases'] | ForEach-Object { ,@($_['nombre'], $_['provincia'], [dou
 $hojas.Add(@{ nombre = 'Bases'; columnas = @(@{ t = 'Nombre'; ancho = 22 }, @{ t = 'Provincia'; ancho = 22 }, @{ t = 'Latitud'; ancho = 12 }, @{ t = 'Longitud'; ancho = 12 }, @{ t = 'Detalle'; ancho = 50 }, @{ t = 'Centro'; ancho = 26 })
   filas = $filas; validar = @(@{ r = 'B2:B200'; f = 'Provincias!$A$2:$A$40' }) })
 
-$filas = @($d['destinos'] | ForEach-Object { $tipo = if ($_['tipo'] -eq 'propio') { 'Propio' } else { 'Redespacho' }; ,@($_['ciudad'], $_['provincia'], [double]$_['lat'], [double]$_['lon'], $_['desde'], $tipo) })
+$filas = @($d['destinos'] | ForEach-Object { $tipo = if ($_['tipo'] -eq 'propio') { 'Propio' } else { (Txt 'Socio estrat#egico') }; ,@($_['ciudad'], $_['provincia'], [double]$_['lat'], [double]$_['lon'], $_['desde'], $tipo) })
 $hojas.Add(@{ nombre = 'Destinos'; columnas = @(@{ t = 'Ciudad'; ancho = 28 }, @{ t = 'Provincia'; ancho = 22 }, @{ t = 'Latitud'; ancho = 12 }, @{ t = 'Longitud'; ancho = 12 }, @{ t = 'Sale desde'; ancho = 18 }, @{ t = 'Tipo'; ancho = 14 })
-  filas = $filas; validar = @(@{ r = 'B2:B500'; f = 'Provincias!$A$2:$A$40' }, @{ r = 'E2:E500'; f = 'Bases!$A$2:$A$100' }, @{ r = 'F2:F500'; f = '"Propio,Redespacho"' }) })
+  filas = $filas; validar = @(@{ r = 'B2:B500'; f = 'Provincias!$A$2:$A$40' }, @{ r = 'E2:E500'; f = 'Bases!$A$2:$A$100' }, @{ r = 'F2:F500'; f = ('"Propio,' + (Txt 'Socio estrat#egico') + '"') }) })
 
 $si = Txt 'S#i'
 $filas = @($d['entreBases'] | ForEach-Object { $iv = if ($_['idaYVuelta']) { $si } else { 'No' }; ,@($_['desde'], $_['hasta'], $iv) })

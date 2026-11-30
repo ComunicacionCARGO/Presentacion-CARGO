@@ -296,7 +296,7 @@
     d.el = g;
     g.addEventListener('pointerenter', () => mostrarEtiqueta(
       `<b>${esc(d.ciudad)}</b><span>${esc(nombreDe(d.cod))}</span>` +
-      `<em class="${d.tipo === 'propio' ? 'propio' : 'redespacho'}">${d.tipo === 'propio' ? 'Red propia' : 'Redespacho'} desde ${esc(d.base.nombre)}</em>`));
+      `<em class="${d.tipo === 'propio' ? 'propio' : 'redespacho'}">${d.tipo === 'propio' ? 'Red propia' : 'Socio estratégico'} desde ${esc(d.base.nombre)}</em>`));
     g.addEventListener('pointerleave', ocultarEtiqueta);
     g.addEventListener('click', (e) => { e.stopPropagation(); seleccionar(d.cod); });
   });
@@ -357,7 +357,7 @@
   };
   const CAPAS = [
     { k: 'propio', t: 'Red propia', s: `${bases.length} bases · ${nPropios + conexiones.length} rutas` },
-    { k: 'redespacho', t: 'Redespachantes', s: `${nRedes} destinos` },
+    { k: 'redespacho', t: 'Socios estratégicos', s: `${nRedes} destinos` },
     { k: 'zonas', t: 'Zonas', s: `${D.regiones.length} regiones y lead time` }
   ];
   const contCapas = $('.capas');

@@ -11,7 +11,7 @@ window.DISTRIBUCION = {
     "sello": "Servicio a medida",
     "antetitulo": "Red de distribución",
     "titulo": "Llegamos a todo el país",
-    "bajada": "Una red propia que une nuestros centros logísticos y una red de redespachantes que extiende la cobertura a cada región, con tiempos de entrega definidos.",
+    "bajada": "Una red propia que une nuestros centros logísticos y una red de socios estratégicos que extiende la cobertura a cada región, con tiempos de entrega definidos.",
     "flujoTitulo": "Esquema de servicio",
     "flujoBajada": "El servicio logístico LTL contempla consolidación, transporte y distribución de repuestos y accesorios para todo el territorio nacional.",
     "flujoNota": "*Se consideró tal servicio logístico teniendo en cuenta que las cargas estarán identificadas por destino."
@@ -89,18 +89,18 @@ window.DISTRIBUCION = {
     { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "", "llegaA": "AMBA, GBA, CABA, Int. Bs. As.", "provincias": ["Buenos Aires"] },
     { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Rosario", "llegaA": "Santa Fe, Int. Santa Fe, Int. Entre Ríos", "provincias": ["Santa Fe", "Entre Ríos"] },
     { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Córdoba", "llegaA": "Córdoba", "provincias": ["Córdoba"] },
-    { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Córdoba", "llegaA": "Redespachante", "provincias": ["Salta", "Tucumán", "Santiago del Estero", "Jujuy"] },
-    { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Córdoba", "llegaA": "Redespachante", "provincias": ["Mendoza", "San Juan", "San Luis", "Santa Fe"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "Entre Ríos, Interior Bs. As.", "provincias": ["Entre Ríos", "Buenos Aires"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "Int. Bs. As.", "provincias": ["Buenos Aires"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "La Pampa", "provincias": ["La Pampa"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "Chaco, Corrientes", "provincias": ["Chaco", "Corrientes"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "Río Negro, Santa Cruz, Tierra del Fuego", "provincias": ["Río Negro", "Santa Cruz", "Tierra del Fuego"] },
-    { "esquema": "Redespachantes desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Redespachante", "llegaA": "Chubut", "provincias": ["Chubut"] },
+    { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Córdoba", "llegaA": "Socio estratégico", "provincias": ["Salta", "Tucumán", "Santiago del Estero", "Jujuy"] },
+    { "esquema": "Desde Bs. As. · Plaza Logística", "desde": "Buenos Aires", "pasaPor": "Córdoba", "llegaA": "Socio estratégico", "provincias": ["Mendoza", "San Juan", "San Luis", "Santa Fe"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "Entre Ríos, Interior Bs. As.", "provincias": ["Entre Ríos", "Buenos Aires"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "Int. Bs. As.", "provincias": ["Buenos Aires"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "La Pampa", "provincias": ["La Pampa"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "Chaco, Corrientes", "provincias": ["Chaco", "Corrientes"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "Río Negro, Santa Cruz, Tierra del Fuego", "provincias": ["Río Negro", "Santa Cruz", "Tierra del Fuego"] },
+    { "esquema": "Socios estratégicos desde Bs. As.", "desde": "Buenos Aires", "pasaPor": "Socio estratégico", "llegaA": "Chubut", "provincias": ["Chubut"] },
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "", "llegaA": "Córdoba, Int. Córdoba", "provincias": ["Córdoba"] },
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Rosario", "llegaA": "Santa Fe, Int. Santa Fe, Int. Entre Ríos", "provincias": ["Santa Fe", "Entre Ríos"] },
     { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "", "llegaA": "Buenos Aires", "provincias": ["Buenos Aires"] },
-    { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Redespachante", "llegaA": "Salta, Tucumán, Sgo. del Estero, Jujuy", "provincias": ["Salta", "Tucumán", "Santiago del Estero", "Jujuy"] },
-    { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Redespachante", "llegaA": "Mendoza, San Juan, San Luis, Int. Santa Fe", "provincias": ["Mendoza", "San Juan", "San Luis", "Santa Fe"] }
+    { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Socio estratégico", "llegaA": "Salta, Tucumán, Sgo. del Estero, Jujuy", "provincias": ["Salta", "Tucumán", "Santiago del Estero", "Jujuy"] },
+    { "esquema": "Desde Córdoba · CD P&A", "desde": "Córdoba", "pasaPor": "Socio estratégico", "llegaA": "Mendoza, San Juan, San Luis, Int. Santa Fe", "provincias": ["Mendoza", "San Juan", "San Luis", "Santa Fe"] }
   ]
 };

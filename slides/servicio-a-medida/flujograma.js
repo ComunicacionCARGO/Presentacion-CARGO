@@ -37,7 +37,8 @@
   const bases = (D.bases || []).map((b) => Object.assign({}, b, { id: normal(b.nombre), cod: codDe(b.provincia) }));
   const baseDe = {};
   bases.forEach((b) => { baseDe[b.id] = b; });
-  const esRedesp = (s) => normal(s).startsWith('redesp');
+  // "Socio estratégico" (antes "Redespachante": se aceptan las dos)
+  const esRedesp = (s) => /^(socio|redesp)/.test(normal(s));
   const filas = (D.flujos || []).map((f) => {
     const desde = baseDe[normal(f.desde)];
     if (!desde) return null;
@@ -88,7 +89,7 @@
     '<div class="fl-tabs" role="tablist"></div>' +
     '<div class="fl-esquema"></div>' +
     '<div class="fl-pie">' +
-    '<p class="fl-ley"><span><i class="propio"></i>Red propia</span><span><i class="redesp"></i>Redespachante</span><span class="fl-ley-prov"><i class="resalte"></i></span></p>' +
+    '<p class="fl-ley"><span><i class="propio"></i>Red propia</span><span><i class="redesp"></i>Socio estratégico</span><span class="fl-ley-prov"><i class="resalte"></i></span></p>' +
     `<p class="fl-nota">${esc(T.flujoNota || '')}</p></div>` +
     '</div>';
   seccion.appendChild(capa);
@@ -117,7 +118,7 @@
     const nodo = (x, yy, tipo, icono, etiqueta, clase) =>
       `<div class="fl-nodo ${tipo} ${clase || ''}" style="left:${x}px;top:${yy.toFixed(1)}px;--s:${s.toFixed(1)}px">${icono}${etiqueta || ''}</div>`;
     const etqBase = (b) => `<p class="fl-etq"><b>${esc(b.provincia)}</b><small>${esc(b.centro || b.nombre)}</small></p>`;
-    const etqRedesp = (provs) => `<p class="fl-etq"><b>CD</b><small>Redespachante</small>${provs ? `<em>${esc(provs)}</em>` : ''}</p>`;
+    const etqRedesp = (provs) => `<p class="fl-etq"><b>CD</b><small>Socio estratégico</small>${provs ? `<em>${esc(provs)}</em>` : ''}</p>`;
 
     // origen, a la izquierda y centrado
     html += nodo(X.origen, yc, 'propio origen', ICONO.base, `<p class="fl-etq abajo"><b>${esc(origen.provincia)}</b><small>${esc(origen.centro || origen.nombre)}</small></p>`);

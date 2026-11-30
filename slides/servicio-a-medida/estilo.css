@@ -267,7 +267,8 @@
 
 /* Capas (filtros) */
 /* minmax(0, 1fr): las tres columnas miden lo mismo y no se salen del panel */
-.capas { margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* columnas según lo que dice cada botón ("Socios estratégicos" es más largo) */
+.capas { margin-top: 26px; display: grid; grid-template-columns: auto auto auto; gap: 10px; }
 .capa-btn {
   --c: var(--rojo);
   position: relative;

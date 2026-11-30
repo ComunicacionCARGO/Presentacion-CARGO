@@ -173,8 +173,11 @@ for ($i = 1; $i -lt $f.Count; $i++) {
   $d.destinos.Add(@{ ciudad = $n; provincia = Celda $f[$i] $cp; lat = $c[0]; lon = $c[1]; desde = $desde; tipo = $tipo })
 }
 
+# "Socio estrategico" (antes "Redespachante": se aceptan las dos palabras)
+function EsSocio([string]$s) { $n = Normal $s; return ($n.StartsWith('socio') -or $n.StartsWith('redesp')) }
+
 # Flujos (los flujogramas). Cada fila es una flecha: Sale desde (base) -> Pasa por (nada, una
-# base o "Redespachante") -> Llega a (un texto, una base o "Redespachante"), y a que provincias atiende.
+# base o "Socio estrategico") -> Llega a (un texto, una base o "Socio estrategico"), y a que provincias atiende.
 $d.flujos = New-Object System.Collections.Generic.List[object]
 $f = HojaOpcional 'Flujos'
 if ($f) {
@@ -186,7 +189,7 @@ if ($f) {
     $de = Celda $f[$i] $cs; $pp = Celda $f[$i] $cpp; $ll = Celda $f[$i] $cl
     $fila = "la fila $($i + 1) de Flujos"
     if ($basesNorm -notcontains (Normal $de)) { $avisos.Add("En $fila, 'Sale desde' tiene que ser una base de la hoja Bases ('$de'). Se omite."); continue }
-    if ($pp -and -not (Normal $pp).StartsWith('redesp') -and $basesNorm -notcontains (Normal $pp)) { $avisos.Add("En $fila, 'Pasa por' tiene que quedar vacio, ser una base o decir Redespachante ('$pp')."); }
+    if ($pp -and -not (EsSocio $pp) -and $basesNorm -notcontains (Normal $pp)) { $avisos.Add("En $fila, 'Pasa por' tiene que quedar vacio, ser una base o decir Socio estrategico ('$pp')."); }
     if (-not $ll) { $avisos.Add("En $fila falta 'Llega a'. Se omite."); continue }
     $provs = @(([string](Celda $f[$i] $cpr)) -split '[,;/]' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     foreach ($p in $provs) { RevisarProvincia $p $fila }
@@ -198,8 +201,8 @@ if ($d.flujos.Count) {
   foreach ($x in $d.destinos) {
     $ok = $false
     foreach ($fl in $d.flujos) {
-      $redesp = (Normal $fl.pasaPor).StartsWith('redesp') -or (Normal $fl.llegaA).StartsWith('redesp')
-      $ultima = if ($fl.pasaPor -and -not (Normal $fl.pasaPor).StartsWith('redesp')) { $fl.pasaPor } else { $fl.desde }
+      $redesp = (EsSocio $fl.pasaPor) -or (EsSocio $fl.llegaA)
+      $ultima = if ($fl.pasaPor -and -not (EsSocio $fl.pasaPor)) { $fl.pasaPor } else { $fl.desde }
       $atiende = @($fl.provincias | ForEach-Object { Normal $_ }) -contains (Normal $x.provincia)
       if ($atiende -and (Normal $ultima) -eq (Normal $x.desde) -and ($redesp -eq ($x.tipo -eq 'redespacho'))) { $ok = $true; break }
     }
@@ -214,7 +217,7 @@ $prop = @($d.destinos | Where-Object { $_.tipo -eq 'propio' }).Count
 ''
 'Listo: mapa de distribucion actualizado.'
 "  $($d.bases.Count) bases, $($d.entreBases.Count) conexiones entre bases"
-"  $prop destinos propios, $($d.destinos.Count - $prop) destinos con redespacho"
+"  $prop destinos propios, $($d.destinos.Count - $prop) destinos con socios estrategicos"
 "  $($d.regiones.Count) regiones, $($d.provincias.Count) provincias"
 "  $($d.flujos.Count) flechas en los flujogramas"
 if ($avisos.Count) {

@@ -518,7 +518,7 @@ se cambian en el Excel  datos\distribucion.xlsx .
                       y "Centro": el nombre que se ve en el flujograma, por
                       ejemplo CD Plaza Logística).
        • Destinos:    ciudades a las que se llega. "Sale desde" es la base de
-                      origen y "Tipo" es Propio (rojo) o Redespacho (naranja).
+                      origen y "Tipo" es Propio (rojo) o Socio estratégico (naranja).
        • Entre bases: rutas propias entre bases ("Ida y vuelta": Sí o No).
        • Flujos:      los flujogramas. Cada fila es una flecha, de izquierda a
                       derecha, igual que en el dibujo:
@@ -526,9 +526,9 @@ se cambian en el Excel  datos\distribucion.xlsx .
                                      mismo nombre se dibujan juntas, en orden);
                         Sale desde = una base;
                         Pasa por   = vacío (va directo), otra base (Rosario,
-                                     Córdoba…) o la palabra Redespachante;
+                                     Córdoba…) o las palabras Socio estratégico;
                         Llega a    = lo que se lee al final ("Salta, Tucumán,
-                                     Jujuy"), una base o Redespachante;
+                                     Jujuy"), una base o Socio estratégico;
                         Provincias = a qué provincias atiende, con comas.
                       Al tocar una provincia en el mapa aparece el botón "Ver
                       el flujograma" (o se vuelve a tocar la provincia) y se
