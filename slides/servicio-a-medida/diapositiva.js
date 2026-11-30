@@ -390,8 +390,10 @@
   const CAPAS = [
     { k: 'propio', t: 'Red propia', s: `${bases.length} bases · ${nPropios + conexiones.length} rutas` },
     { k: 'redespacho', t: 'Socios estratégicos', s: `${nRedes} destinos` },
+    // (entre Socios estratégicos y Zonas, pedido de la persona)
+    ...(aereos.length ? [{ k: 'aereo', t: NOMBRE_AEREO, s: `Lead time: ${hsAereo} h` }] : []),
     { k: 'zonas', t: 'Zonas', s: `${D.regiones.length} regiones y lead time` }
-  ].concat(aereos.length ? [{ k: 'aereo', t: NOMBRE_AEREO, s: `Lead time: ${hsAereo} h` }] : []);
+  ];
   estado.aereo = true;
   const contCapas = $('.capas');
   CAPAS.forEach((c, i) => {
