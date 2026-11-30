@@ -115,7 +115,25 @@
 }
 .seccion-mejora.arriba .df-camion { opacity: 1; translate: 0 0; }
 /* el contorno de "DIFERENTE?" por encima del camión: las mismas letras (suben igual), solo el trazo */
-.mc-contorno { color: transparent; -webkit-text-stroke: 2.5px rgba(255, 251, 243, .92); text-shadow: none; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(20, 14, 10, .55)); }   /* la sombra finita lo separa de la cabina blanca */
+.mc-contorno { color: transparent; -webkit-text-stroke: 2.5px rgba(255, 251, 243, .92); text-shadow: none; pointer-events: none; }
+/* la sombra finita lo separa de la cabina blanca, pero solo encima del camión (pedido de la persona:
+   sobre las letras sólidas se veía rara): esta copia lleva la sombra y se recorta con la silueta del
+   camión (el filtro va antes que la máscara); diapositiva.js corre la máscara para que siga al camión.
+   (Abierta con doble clic, file://, el navegador no deja usar la imagen como máscara: esta copia no
+   se ve y queda el contorno sin sombra.) */
+.mc-contorno-sombra {
+  filter: drop-shadow(0 0 1.5px rgba(20, 14, 10, .55));
+  -webkit-mask-image: url("../../img/slides/diferente/camion.webp");
+  mask-image: url("../../img/slides/diferente/camion.webp");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 1100px 567.9px;
+  mask-size: 1100px 567.9px;
+  -webkit-mask-origin: border-box;
+  mask-origin: border-box;
+  -webkit-mask-clip: no-clip;
+  mask-clip: no-clip;
+}
 
 /* Degradado gris de la persona: llega al gris pleno antes del borde de abajo (y ~870) y debajo
    sigue el gris, así se une sin costura con la sección siguiente */

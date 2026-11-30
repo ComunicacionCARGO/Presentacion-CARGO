@@ -26,14 +26,14 @@
   grandeEl.innerHTML = Array.from(E.elegirnosTitulo || 'DIFERENTE?').map((c, l) => `<i style="--l:${l}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('');
   // el contorno de la palabra grande va por encima del camión (pedido de la persona): mismas letras,
   // en el mismo lugar y con el mismo paralaje que el título, solo el trazo
-  const contornoEl = $('.mc-contorno');
-  if (contornoEl) contornoEl.innerHTML = grandeEl.innerHTML;
+  const contornos = [...document.querySelectorAll('.mc-contorno')];
+  contornos.forEach((el) => { el.innerHTML = grandeEl.innerHTML; });
   // si se cambia por un texto más largo, la letra se achica para que entre
   const ajustarTitulo = () => {
     anteEl.style.fontSize = grandeEl.style.fontSize = '';
     if (anteEl.scrollWidth > 1180) anteEl.style.fontSize = (110.4 * 1180 / anteEl.scrollWidth) + 'px';
     if (grandeEl.scrollWidth > 1180) grandeEl.style.fontSize = (212 * 1180 / grandeEl.scrollWidth) + 'px';
-    if (contornoEl) contornoEl.style.fontSize = grandeEl.style.fontSize;
+    contornos.forEach((el) => { el.style.fontSize = grandeEl.style.fontSize; });
   };
   ajustarTitulo();
   if (document.fonts) document.fonts.ready.then(ajustarTitulo);
@@ -255,6 +255,31 @@
       seccionEl.classList.remove('lineas');
     }
   }
+  // La sombra finita del contorno va solo encima del camión (pedido de la persona: sobre las letras
+  // sólidas se veía rara): la copia con sombra (.mc-contorno-sombra) se recorta con la silueta del
+  // camión (mask-image con camion.webp, estilo.css) y acá se corre la máscara para que quede justo
+  // sobre el camión, que tiene otro paralaje y entra desde la derecha.
+  const sombraEl = $('.mc-contorno-sombra'), camionEl = $('.df-camion');
+  let camionQuieto = false, ultMx = null, ultMy = null, base = null;
+  function ubicarSombra(o) {
+    if (!sombraEl || !camionEl || !o.operario || !o.contorno) return;
+    // dónde está el camión respecto de las letras sin paralaje (left / top del CSS, con decimales)
+    if (!base) {
+      const a = getComputedStyle(camionEl), b = getComputedStyle(sombraEl);
+      base = [parseFloat(a.left) - parseFloat(b.left), parseFloat(a.top) - parseFloat(b.top)];
+    }
+    let tx = 0;
+    if (!camionQuieto) {
+      // mientras entra, cuánto le falta (translate de la transición); después queda en 0
+      tx = parseFloat(getComputedStyle(camionEl).translate) || 0;
+      if (!tx && seccionEl.classList.contains('arriba')) camionQuieto = true;
+    }
+    const mx = base[0] + tx + o.operario[0] - o.contorno[0];
+    const my = base[1] + o.operario[1] - o.contorno[1];
+    if (ultMx !== null && Math.abs(mx - ultMx) < .05 && Math.abs(my - ultMy) < .05) return;
+    ultMx = mx; ultMy = my;
+    sombraEl.style.maskPosition = sombraEl.style.webkitMaskPosition = `${mx.toFixed(2)}px ${my.toFixed(2)}px`;
+  }
   document.addEventListener('visibilitychange', despertar);
   const visible = () => scrollY < 900 && !document.hidden;
   const suave = (p) => p * p * (3 - 2 * p);
@@ -270,6 +295,7 @@
       o[c] = [-mx * px, -my * px * .6 + scrollY * s];
       if (capas[c]) capas[c].style.transform = `translate3d(${o[c][0].toFixed(2)}px, ${o[c][1].toFixed(2)}px, 0)`;
     }
+    ubicarSombra(o);
     const kp = 1 - Math.exp(-dt * 9);
     // las claves del zócalo quedan quietas (solo el paralaje de su capa); la abierta sube lo que haga falta
     for (const q of puntos) {
