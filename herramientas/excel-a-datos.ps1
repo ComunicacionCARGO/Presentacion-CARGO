@@ -99,7 +99,7 @@ $d = @{}
 
 # Textos
 $f = Hoja 'Textos'
-$d.textos = @{ sello = ''; antetitulo = ''; titulo = ''; bajada = ''; flujoTitulo = ''; flujoBajada = ''; flujoNota = ''; aereoNombre = '' }
+$d.textos = @{ sello = ''; antetitulo = ''; titulo = ''; bajada = ''; flujoTitulo = ''; flujoBajada = ''; flujoNota = ''; aereoNombre = ''; flujoOrigenNota = '' }
 $claveDe = @{}; foreach ($k in @($d.textos.Keys)) { $claveDe[(Normal $k)] = $k }
 $cc = Columna $f[0] @('campo') 0; $ct = Columna $f[0] @('texto') 1
 for ($i = 1; $i -lt $f.Count; $i++) { $k = Normal (Celda $f[$i] $cc); if ($claveDe.ContainsKey($k)) { $d.textos[$claveDe[$k]] = Celda $f[$i] $ct } }
@@ -175,6 +175,8 @@ for ($i = 1; $i -lt $f.Count; $i++) {
 
 # "Socio estrategico" (antes "Redespachante": se aceptan las dos palabras)
 function EsSocio([string]$s) { $n = Normal $s; return ($n.StartsWith('socio') -or $n.StartsWith('redesp')) }
+# "Aeropuerto" (o "aereo"): el flujograma lo dibuja con un avion
+function EsAereo([string]$s) { $n = Normal $s; return ($n.StartsWith('aeropuerto') -or $n.StartsWith('aereo')) }
 
 # Flujos (los flujogramas). Cada fila es una flecha: Sale desde (base) -> Pasa por (nada, una
 # base o "Socio estrategico") -> Llega a (un texto, una base o "Socio estrategico"), y a que provincias atiende.
@@ -189,7 +191,7 @@ if ($f) {
     $de = Celda $f[$i] $cs; $pp = Celda $f[$i] $cpp; $ll = Celda $f[$i] $cl
     $fila = "la fila $($i + 1) de Flujos"
     if ($basesNorm -notcontains (Normal $de)) { $avisos.Add("En $fila, 'Sale desde' tiene que ser una base de la hoja Bases ('$de'). Se omite."); continue }
-    if ($pp -and -not (EsSocio $pp) -and $basesNorm -notcontains (Normal $pp)) { $avisos.Add("En $fila, 'Pasa por' tiene que quedar vacio, ser una base o decir Socio estrategico ('$pp')."); }
+    if ($pp -and -not (EsSocio $pp) -and -not (EsAereo $pp) -and $basesNorm -notcontains (Normal $pp)) { $avisos.Add("En $fila, 'Pasa por' tiene que quedar vacio, ser una base o decir Socio estrategico o Aeropuerto ('$pp')."); }
     if (-not $ll) { $avisos.Add("En $fila falta 'Llega a'. Se omite."); continue }
     $provs = @(([string](Celda $f[$i] $cpr)) -split '[,;/]' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     foreach ($p in $provs) { RevisarProvincia $p $fila }
@@ -229,6 +231,7 @@ if ($d.flujos.Count) {
     $ok = $false
     foreach ($fl in $d.flujos) {
       $redesp = (EsSocio $fl.pasaPor) -or (EsSocio $fl.llegaA)
+      if (EsAereo $fl.pasaPor) { continue }     # los vuelos van aparte (hoja Aereos)
       $ultima = if ($fl.pasaPor -and -not (EsSocio $fl.pasaPor)) { $fl.pasaPor } else { $fl.desde }
       $atiende = @($fl.provincias | ForEach-Object { Normal $_ }) -contains (Normal $x.provincia)
       if ($atiende -and (Normal $ultima) -eq (Normal $x.desde) -and ($redesp -eq ($x.tipo -eq 'redespacho'))) { $ok = $true; break }

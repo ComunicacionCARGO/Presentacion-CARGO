@@ -69,7 +69,7 @@ function EscribirDatosJs($d, [string]$salida) {
   & $l '   ===================================================================== */'
   & $l 'window.DISTRIBUCION = {'
   & $l '  "textos": {'
-  $claves = @('sello', 'antetitulo', 'titulo', 'bajada', 'flujoTitulo', 'flujoBajada', 'flujoNota', 'aereoNombre')
+  $claves = @('sello', 'antetitulo', 'titulo', 'bajada', 'flujoTitulo', 'flujoBajada', 'flujoNota', 'aereoNombre', 'flujoOrigenNota')
   for ($i = 0; $i -lt $claves.Count; $i++) {
     $coma = if ($i -lt $claves.Count - 1) { ',' } else { '' }
     & $l ('    "' + $claves[$i] + '": ' + (JsonTxt $d.textos[$claves[$i]]) + $coma)

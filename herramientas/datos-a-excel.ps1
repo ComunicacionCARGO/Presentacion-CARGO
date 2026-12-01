@@ -36,7 +36,7 @@ $instr = @(
   'FLUJOGRAMAS (hoja Flujos)',
   (Txt '#* Cada fila es una flecha del flujograma, de izquierda a derecha: Sale desde (una base) #- Pasa por #- Llega a.'),
   (Txt '#* Esquema: el nombre del flujograma. Las filas con el mismo esquema se dibujan juntas, en ese orden (si se deja vac#io, sigue el de arriba).'),
-  (Txt '#* Pasa por: vac#io (va directo), el nombre de una base (por ejemplo Rosario) o las palabras Socio estrat#egico.'),
+  (Txt '#* Pasa por: vac#io (va directo, con l#inea punteada), el nombre de una base (por ejemplo Rosario), las palabras Socio estrat#egico o la palabra Aeropuerto (se dibuja con un avi#on).'),
   (Txt '#* Llega a: lo que se lee al final de la flecha (por ejemplo #<Salta, Tucum#an, Jujuy#>), el nombre de una base o las palabras Socio estrat#egico.'),
   (Txt '#* Provincias: a qu#e provincias atiende esa flecha, separadas por comas. Al tocar una provincia en el mapa se ven los flujogramas donde aparece.'),
   (Txt '#* Al actualizar, la ventana avisa si alg#un destino de la hoja Destinos no aparece en ning#un flujo (as#i el mapa y los flujogramas quedan iguales).'),
@@ -60,6 +60,7 @@ $filas = @(
   ,@('flujoBajada', $d['textos']['flujoBajada'], (Txt 'Texto debajo del t#itulo de los flujogramas'))
   ,@('flujoNota', $d['textos']['flujoNota'], (Txt 'Nota al pie de los flujogramas'))
   ,@('aereoNombre', [string]$d['textos']['aereoNombre'], (Txt 'Nombre de los env#ios a#ereos en el mapa y el panel'))
+  ,@('flujoOrigenNota', [string]$d['textos']['flujoOrigenNota'], (Txt 'Nota en rojo debajo de la base de origen de los flujogramas'))
 )
 $hojas.Add(@{ nombre = 'Textos'; columnas = @(@{ t = 'Campo'; ancho = 14 }, @{ t = 'Texto'; ancho = 90 }, @{ t = (Txt 'D#onde aparece'); ancho = 34 }); filas = $filas })
 

@@ -637,6 +637,14 @@
 .fl-lineas { position: absolute; inset: 0; width: 1184px; height: 440px; overflow: visible; }
 .fl-flecha, .fl-tronco { fill: none; stroke: var(--gris); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .fl-flecha { marker-end: url(#fl-punta); }
+/* directo (sin paso intermedio): línea punteada, como en el flujograma de la persona */
+.fl-flecha.fl-punteada, .fl-esquema.entra .fl-flecha.fl-punteada { stroke-dasharray: .009 .011; animation: fl-aparece-linea .7s ease-out both; animation-delay: calc(.12s + var(--i, 0) * .06s); }
+@keyframes fl-aparece-linea { from { opacity: 0; } }
+/* envío aéreo: avión con la pista y la caja blanca del aeropuerto */
+.fl-nodo.avion { width: calc(var(--s) * 1.5); height: calc(var(--s) * 1.5); }
+.fl-aeropuerto { position: absolute; width: 196px; padding: 13px 16px; transform: translateY(-50%); border-radius: 12px; background: #fff; box-shadow: 0 14px 26px -16px rgba(120, 40, 20, .45), 0 1px 3px rgba(58, 58, 58, .08); font-family: var(--fuente-titulo); font-weight: 700; font-size: calc(var(--letra) * 1.12); letter-spacing: .01em; text-align: center; color: var(--gris); }
+/* nota debajo de la base de origen ("Relación kg m3…") */
+.fl-etq.abajo .fl-origen-nota { margin-top: 10px; width: 190px; margin-left: -10px; font-size: 12.5px; font-style: italic; font-weight: 500; color: var(--rojo); }
 .fl-lineas marker path { fill: var(--gris); }
 .fl-fila { transition: opacity .35s ease; }
 .fl-fila.apagada { opacity: .2; }

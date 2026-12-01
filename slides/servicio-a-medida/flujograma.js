@@ -39,10 +39,12 @@
   bases.forEach((b) => { baseDe[b.id] = b; });
   // "Socio estratégico" (antes "Redespachante": se aceptan las dos)
   const esRedesp = (s) => /^(socio|redesp)/.test(normal(s));
+  // "Aeropuerto" (o "aéreo"): se dibuja con un avión y la caja del aeropuerto
+  const esAereo = (s) => /^(aeropuerto|aereo)/.test(normal(s));
   const filas = (D.flujos || []).map((f) => {
     const desde = baseDe[normal(f.desde)];
     if (!desde) return null;
-    const pasa = !f.pasaPor ? null : esRedesp(f.pasaPor) ? { tipo: 'redesp' }
+    const pasa = !f.pasaPor ? null : esRedesp(f.pasaPor) ? { tipo: 'redesp' } : esAereo(f.pasaPor) ? { tipo: 'aereo', texto: f.pasaPor }
       : baseDe[normal(f.pasaPor)] ? { tipo: 'base', base: baseDe[normal(f.pasaPor)] } : { tipo: 'texto', texto: f.pasaPor };
     // "Llega a" con el nombre de una base es esa base (Córdoba → Buenos Aires), salvo que sea la misma
     // por la que pasa (Bs. As. → Córdoba → "Córdoba": ahí es el destino, la provincia)
@@ -70,6 +72,8 @@
   const ICONO = {
     base: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2 1.5 8v14h21V8L12 2zM6 12h12v10H6z"/><path d="M6 14h12v2H6zM6 18h12v2H6z"/></svg>',
     camion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 5.5h12.5V17H1zM14.5 9h4.3l3.2 4v4h-7.5z"/><circle cx="5" cy="18.3" r="2.6" stroke="#FFFBF3" stroke-width="1.5"/><circle cx="17.6" cy="18.3" r="2.6" stroke="#FFFBF3" stroke-width="1.5"/></svg>',
+    // avión despegando, con la pista debajo (como en el flujograma de la persona)
+    avion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 13.6 4 12.9l2.4 1.5 3.4-1.4-4.6-4.3 2.1-.8 6.6 3.1 4.4-1.8c1.2-.5 2.6-.4 3.1.4.4.7-.2 1.6-1.4 2.1l-13 5.3z"/><path d="M3 20.6h18v1.6H3z"/></svg>',
     destino: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1.5 9.4 12 2.6l10.5 6.8V21.5h-21zM4.4 11v8.6h15.2V11z"/><path d="M6.6 15.2l1.3-3h8.2l1.3 3h.9v3.4h-1.6v1h-1.5v-1H8.8v1H7.3v-1H5.7v-3.4zM9 13.3l-.7 1.9h7.4l-.7-1.9z"/></svg>',
     cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>'
   };
@@ -121,7 +125,8 @@
     const etqRedesp = (provs) => `<p class="fl-etq"><b>CD</b><small>Socio estratégico</small>${provs ? `<em>${esc(provs)}</em>` : ''}</p>`;
 
     // origen, a la izquierda y centrado
-    html += nodo(X.origen, yc, 'propio origen', ICONO.base, `<p class="fl-etq abajo"><b>${esc(origen.provincia)}</b><small>${esc(origen.centro || origen.nombre)}</small></p>`);
+    html += nodo(X.origen, yc, 'propio origen', ICONO.base, `<p class="fl-etq abajo"><b>${esc(origen.provincia)}</b><small>${esc(origen.centro || origen.nombre)}</small>` +
+      (T.flujoOrigenNota ? `<em class="fl-origen-nota">${esc(T.flujoOrigenNota)}</em>` : '') + '</p>');
     svg += `<path class="fl-tronco" d="M${X.origen + s / 2 + g} ${yc}H${X.tronco}" pathLength="1"/>`;
 
     e.filas.forEach((f, i) => {
@@ -131,13 +136,17 @@
       const d = yy - yc;
       const rama = Math.abs(d) < 1 ? `M${X.tronco} ${yc}` :
         `M${X.tronco} ${yc}V${(yy - Math.sign(d) * r).toFixed(1)}Q${X.tronco} ${yy.toFixed(1)} ${X.tronco + r} ${yy.toFixed(1)}`;
-      const directo = !f.pasa;
-      const xCam = directo ? X.nodo : X.cam1;
-      p += `<path class="fl-flecha" d="${rama}H${(xCam - s / 2 - g).toFixed(1)}" pathLength="1"/>`;
-      h += nodo(xCam, yy, 'propio camion', ICONO.camion);
+      const directo = !f.pasa, aereo = f.pasa && f.pasa.tipo === 'aereo';
+      p += `<path class="fl-flecha" d="${rama}H${(X.cam1 - s / 2 - g).toFixed(1)}" pathLength="1"/>`;
+      h += aereo ? nodo(X.cam1, yy, 'propio avion', ICONO.avion) : nodo(X.cam1, yy, 'propio camion', ICONO.camion);
       // paso intermedio
       let rojo2 = true;
-      if (!directo) {
+      if (aereo) {
+        // avión → aeropuerto → destino (sin camión después)
+        p += flecha(X.cam1 + s / 2 + g + 6, X.nodo - 16, yy);
+        h += `<div class="fl-aeropuerto" style="left:${X.nodo - 6}px;top:${yy.toFixed(1)}px">${esc(f.pasa.texto)}</div>`;
+        p += flecha(X.nodo + 196, X.fin - s / 2 - g, yy);
+      } else if (!directo) {
         p += flecha(X.cam1 + s / 2 + g, X.nodo - s / 2 - g, yy);
         if (f.pasa.tipo === 'base') h += nodo(X.nodo, yy, 'propio', ICONO.base, etqBase(f.pasa.base));
         else if (f.pasa.tipo === 'redesp') { h += nodo(X.nodo, yy, 'redesp', ICONO.base, etqRedesp()); rojo2 = false; }
@@ -146,7 +155,8 @@
         h += nodo(X.cam2, yy, (rojo2 ? 'propio' : 'redesp') + ' camion', ICONO.camion);
         p += flecha(X.cam2 + s / 2 + g, X.fin - s / 2 - g, yy);
       } else {
-        p += flecha(X.nodo + s / 2 + g, X.fin - s / 2 - g, yy);
+        // directo: del camión al destino con una línea punteada (como en el flujograma de la persona)
+        p += flecha(X.cam1 + s / 2 + g, X.fin - s / 2 - g, yy).replace('class="fl-flecha"', 'class="fl-flecha fl-punteada"');
       }
       // llegada
       if (f.llega.tipo === 'base') h += nodo(X.fin, yy, 'propio fin', ICONO.base, etqBase(f.llega.base));
