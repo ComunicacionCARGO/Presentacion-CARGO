@@ -249,6 +249,10 @@ La red de áreas y Políticas y Certificaciones pasaron a ¿Quiénes somos?. Las
 
 - Llegan como PNG de Illustrator de 1921×1081 con bordes de 1 px semitransparentes. Se recortan esos bordes y se guardan en JPG (calidad 88) sobre el color de fondo: `img/landing/fondo.jpg` a 1920×1080 sobre `#FFFBF3`, `fondo-45.jpg` a 1921×1081 sobre `#EF4529` (bordes en el rojo exacto, para que no haya costura).
 
+## Versiones planas en PowerPoint (solo locales, no se suben)
+
+- `Mapa y Adaptabilidad - CARGO.pptx` (pedido de la persona: sin interacción, información compacta y visual): 1) el mapa "Llegamos a todo el país" plano con las zonas teñidas, rutas propias, de socios y vuelos, bases, leyenda y "Tiempos de entrega por zona"; 2 y 3) los 4 pasos de Adaptabilidad en tarjetas de a dos con las formas de la escena interactiva. Se arma con `herramientas\ppt-mapa-y-adaptabilidad.ps1`, que lee los datos de la web (distribucion.js, mapa-argentina.js, malvinas.js y el bloque `adaptabilidad` de estructura.js) y maneja PowerPoint por COM (formas y textos editables, fuentes incrustadas; `-Capturas <carpeta>` exporta PNG para revisar). Excluido en `.git/info/exclude`, como los otros .pptx. Ojo en ese script: PowerShell no distingue mayúsculas en las variables (`$d` pisa `$D`).
+
 ## Limpieza y peso (revisado)
 
 - No hay imágenes sin usar en `img/`, salvo las que sirven de fuente: `img/slides/nuestra-estructura/originales/` (las usa `herramientas\fondos-pantalla-partida.ps1`), `img/portada-servicio/originales/` (las fotos de la portada de Servicio sin la corrección de color), `img/scope/logo-scope.svg` (el logo oficial, del que sale `logo-scope-gris.svg`) y `img/logistica-inversa/camion.svg` y `caja.svg` (los originales de lo que está en línea en inversa.js). Los `LEEME.txt` de `img/` son instrucciones: no borrar.
